@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type * as LType from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { fmtTime, wall } from "@/lib/clock";
+import { attentionLead, attentionShort } from "@/lib/node-attention";
 import type { DemoBird, DemoOut } from "@/lib/node-demo";
 
 /** The node's demo board: the bird it heard last, large, the ones before it, every detection as it comes in, how the node
@@ -24,6 +25,7 @@ const T = {
     lastHeard: "Last heard", listeningSince: "Listening since", noBirdYet: "no bird recognised yet. The first one appears here the moment it does.",
     offline: "The node is not sending live now: on 4G it reports every few hours, on WiFi or a cable every 20 seconds.",
     play: "Play", playing: "Playing", soundOn: "Sound on", soundOff: "Sound off", noClip: "no recording yet",
+    attention: "Needs attention",
   },
   nl: {
     live: "Live", listening: "Luistert", awake: "Wakker", on: "Aan", asleep: "Slaapt", saving: "Spaart stroom", quiet: "Stil", silent: "Zwijgt", never: "Nog niets gehoord",
@@ -38,6 +40,7 @@ const T = {
     lastHeard: "Laatst gehoord", listeningSince: "Luistert sinds", noBirdYet: "nog geen vogel herkend. De eerste verschijnt hier zodra hij er een hoort.",
     offline: "De node stuurt nu niet live: over 4G meldt hij zich om de paar uur, over wifi of een kabel elke 20 seconden.",
     play: "Luister", playing: "Speelt", soundOn: "Geluid aan", soundOff: "Geluid uit", noClip: "nog geen opname",
+    attention: "Let op",
   },
 } as const;
 
@@ -194,6 +197,14 @@ export default function DemoBoard({ initial, src, canRun, lang: firstLang }: { i
         </header>
 
         <ConnStrip s={s} now={now} lang={lang} isLive={isLive} hhmm={hhmm} />
+        {s && (s.attention ?? []).length > 0 && (
+          <div role="note" className="mt-3 rounded-2xl border border-amber-300/35 bg-amber-300/[0.07] px-5 py-3">
+            <div className="text-[11px] uppercase tracking-[0.25em] text-amber-200/90">{t.attention}</div>
+            <ul className="mt-1.5 grid gap-x-8 gap-y-1 text-sm leading-snug text-[#efe6cf] sm:grid-cols-2 xl:grid-cols-3">
+              {s.attention.map((a, k) => <li key={`${a.kind}-${k}`}><span className="font-semibold text-[#fff6dc]">{attentionLead(a, lang)}:</span> {attentionShort(a, lang, d.zone)}</li>)}
+            </ul>
+          </div>
+        )}
 
         <main className="mt-6 grid flex-1 gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
           <section className="flex flex-col gap-6 min-w-0">

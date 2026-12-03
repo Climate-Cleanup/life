@@ -12,7 +12,7 @@ import { nextNight } from "./night";
 import { NIGHT_SELECT, settingsOf } from "./node-night";
 import { NOT_SPECIES, SPECIES_RE, isSpecies } from "./species-name";
 import { POST_EVERY_H, type NodeSignal } from "./node-signal";
-import { liveOf, OPERATORS, statusFrom, type LiveRow, type NodeStatusOut } from "./node-status";
+import { ATTENTION_DAYS, charging, liveOf, OPERATORS, statusFrom, type LiveRow, type NodeStatusOut } from "./node-status";
 import { TRIAGE_MIN_DEFAULT } from "./triage";
 export { POST_EVERY_H, signalStatus, type NodeSignal } from "./node-signal";
 
@@ -219,7 +219,7 @@ export async function nodeStatus(place: Pick<Place, "id" | "centroidLat" | "cent
   const soundIds = sound.map((d) => d.id);
   const soilDevs = devices.filter((d) => d.kind === "SOIL").sort((a, b) => (a.depthCm ?? 0) - (b.depthCm ?? 0));
   const today = iso(dayStart(now, zone)), dayAgo = iso(now - 864e5), weekAgo = iso(now - 7 * 864e5), nowIso = iso(now);
-  const [beats, soil, hours, counts, lastDet] = await Promise.all([
+  const [beats, soil, hours, counts, lastDet, power, alerts] = await Promise.all([
     prisma.heartbeat.findMany({ where: { deviceId: { in: ids } }, orderBy: { ts: "desc" }, take: 24, select: { ts: true, event: true, cell: true, metrics: true } }),
     soilDevs.length ? prisma.soilReading.findMany({ where: { deviceId: { in: soilDevs.map((d) => d.id) }, ts: { gte: new Date(now - 2 * 864e5) } }, orderBy: { ts: "asc" }, select: { deviceId: true, ts: true, vwc: true, tempC: true } }) : [],
     soundIds.length ? prisma.$queryRaw<{ h: number; n: number }[]>`
@@ -235,6 +235,19 @@ export async function nodeStatus(place: Pick<Place, "id" | "centroidLat" | "cent
       from "SoundDetection" where "deviceId" = any(${soundIds}::text[]) and not test and ts >= ${weekAgo}::timestamptz at time zone 'UTC'` : [],
     // the first bird of the "Last heard here" row, by the name the row gives it (a detector may send only the Latin)
     soundIds.length ? lastHeard(place.id, 1) : [],
+    // the battery over the last days, for `attention`: only the few metrics it needs, read out in the database
+    prisma.$queryRaw<{ ts: Date; battV: number | null; vinV: number | null; pvW: number | null; yieldWh: number | null; charge: string | null }[]>`
+      select ts,
+        case when jsonb_typeof(metrics->'battV') = 'number' then (metrics->>'battV')::float end as "battV",
+        case when jsonb_typeof(metrics->'vinV') = 'number' then (metrics->>'vinV')::float end as "vinV",
+        case when jsonb_typeof(metrics->'pvW') = 'number' then (metrics->>'pvW')::float end as "pvW",
+        case when jsonb_typeof(metrics->'yieldTodayWh') = 'number' then (metrics->>'yieldTodayWh')::float end as "yieldWh",
+        case when jsonb_typeof(metrics->'charge') = 'string' then metrics->>'charge' end as charge
+      from "Heartbeat" where "deviceId" = any(${ids}::text[]) and ts >= ${iso(now - ATTENTION_DAYS * 864e5)}::timestamptz at time zone 'UTC'
+        and jsonb_typeof(metrics) = 'object'
+      order by ts asc`,
+    // open alerts a reader of the page should know about; a MOVED alert's own detail names cells and never leaves here
+    prisma.alert.findMany({ where: { deviceId: { in: ids }, resolvedAt: null, kind: { in: ["MIC", "MOVED"] } }, select: { kind: true, createdAt: true, detail: true } }),
   ]);
   const perHour = Array.from({ length: 24 }, () => 0);
   for (const r of hours) perHour[23 - Math.min(23, Math.max(0, r.h))] += r.n;
@@ -248,7 +261,12 @@ export async function nodeStatus(place: Pick<Place, "id" | "centroidLat" | "cent
     seenAt: Math.max(0, ...devices.map((d) => ms(d.lastSeenAt) ?? 0)) || null,
     night: sound.length ? nextNight(now, place.centroidLat, place.centroidLon, settingsOf(sound[0]), zone) : null,
     sound: { today: c?.today ?? 0, week: c?.week ?? 0, detectionsToday: c?.dets ?? 0, last: lastDet[0] ? { species: lastDet[0].species, t: lastDet[0].t } : null, perHour },
-    soil: soilDevs.map((d) => ({ depthCm: d.depthCm, rows: soil.filter((r) => r.deviceId === d.id).map((r) => ({ t: r.ts.getTime(), vwc: r.vwc, tempC: r.tempC })) })),
+    soil: soilDevs.map((d) => ({ depthCm: d.depthCm, lastAt: ms(d.lastSeenAt), rows: soil.filter((r) => r.deviceId === d.id).map((r) => ({ t: r.ts.getTime(), vwc: r.vwc, tempC: r.tempC })) })),
+    battery: power.flatMap((p) => {
+      const b = batteryOf({ battV: p.battV, vinV: p.vinV });
+      return b ? [{ t: p.ts.getTime(), v: b.v, charge: charging({ pvW: p.pvW, yieldTodayWh: p.yieldWh, charge: p.charge }) }] : [];
+    }),
+    alerts: alerts.map((a) => ({ kind: a.kind as "MIC" | "MOVED", since: a.createdAt.getTime(), detail: a.kind === "MIC" ? ((a.detail ?? null) as Record<string, unknown> | null) : null })),
   });
 }
 
@@ -441,4 +459,21 @@ export async function nodeSignals(now = Date.now()): Promise<NodeSignal[]> {
     });
   }
   return out;
+}
+
+/** Every node, for the list at /nodes: each place with a device that has reported, oldest first, with its status panel's
+ * state (`nodeStatus`, so the list and the dashboard say the same) and the last bird heard. Public like the dashboard:
+ * the names and states of every node, no location (what is worked out from the sun is reckoned for the point the public
+ * sees). */
+export type NodeListRow = { slug: string; name: string; status: NodeStatusOut; bird: { species: string; t: number } | null };
+export async function nodeList(now = Date.now()): Promise<{ now: number; rows: NodeListRow[] }> {
+  const places = await prisma.place.findMany({
+    where: { devices: { some: { OR: [{ lastHeartbeatAt: { not: null } }, { lastSeenAt: { not: null } }] } } },
+    orderBy: { createdAt: "asc" },
+  });
+  const rows = await Promise.all(places.map(async (p) => {
+    const status = await nodeStatus(sunPlace(p, false), now);
+    return status ? { slug: p.slug, name: p.name, status, bird: status.sound.last } : null;
+  }));
+  return { now, rows: rows.filter((r): r is NodeListRow => r !== null) };
 }

@@ -3,8 +3,10 @@
 // seconds, node/life-live.py; the device keeps the latest and the last fifteen minutes, never more); otherwise its last
 // heartbeat, which comes every three hours over 4G. No database here, so the browser can use it too; `nodeStatus` in
 // src/lib/node.ts gathers the input. Public like the dashboard: no cell id, no WiFi name, nothing about where it stands.
-import { batteryOf } from "./battery";
+import { batteryOf, LOW_BATTERY_OK_V } from "./battery";
+import { dayStart } from "./clock";
 import { METHOD_RULES, ruleWindows } from "./listening";
+import { micUsb } from "./mics";
 import { POST_EVERY_H } from "./node-signal";
 
 /** A node on WiFi or a cable posts live this often (node/life-live.py); on 4G it never does, to spare the SIM. */
@@ -45,9 +47,49 @@ export type StatusInput = {
   /** the owner's meadow-bird window when it is on: the next one that has not ended (the node calls it "night") */
   night: [number, number] | null;
   sound: SoundNow;
-  /** per soil probe, shallow first: its readings of the last two days, oldest first (a probe without one drops out) */
-  soil: { depthCm: number | null; rows: { t: number; vwc: number | null; tempC: number | null }[] }[];
+  /** per soil probe, shallow first: its readings of the last two days, oldest first (a probe without one drops out), and
+   * when it last sent anything at all (Device.lastSeenAt) */
+  soil: { depthCm: number | null; lastAt?: number | null; rows: { t: number; vwc: number | null; tempC: number | null }[] }[];
+  /** the battery at every heartbeat of the last ATTENTION_DAYS days, oldest first, and whether the charge controller
+   * said it was charging then (a node without one has only the Witty Pi's reading, and `charge` is always false) */
+  battery?: { t: number; v: number; charge: boolean }[];
+  /** the place's open MIC and MOVED alerts (src/lib/alerts.ts): when they opened, and a MIC alert's own detail */
+  alerts?: { kind: "MIC" | "MOVED"; since: number; detail: Record<string, unknown> | null }[];
 };
+
+/** How far back the battery is read for `attention`: long enough to see a week without charge. */
+export const ATTENTION_DAYS = 14;
+/** A run of days without charge is told from this many days of readings, with the battery this much lower at the end. */
+const NOCHARGE_MIN_DAYS = 4;
+const NOCHARGE_MIN_DROP_V = 0.2;
+/** A day's highest reading this much above the day before's counts as a charge: the Witty Pi reads in steps of about
+ * 0.06 V, so one step up is noise. */
+const NOCHARGE_RISE_V = 0.07;
+/** No bird for this many days on which the node listened says something is wrong with how it hears or sends. */
+const NOBIRD_DAYS = 3;
+
+/**
+ * Something on the node that wants a person, from its own posts and its open alerts, never modelled:
+ * - `nocharge`: its battery has only gone down for `days` days (the highest reading of each local day never rose more
+ *   than one step), from `fromV` to `toV`, and no charge controller said it was charging in that time (`atLeast`: the
+ *   run reaches back to the first reading read, so it may be longer);
+ * - `nobird`: no bird came in after `lastBird` (null: never), though it posted from its listening windows on `days`
+ *   later days; `queued` is the posts still waiting on the node;
+ * - `mic`: the AudioMoth is not working as a microphone (its USB state on the last heartbeat that had one, or an open
+ *   MIC alert from it), or the weekly microphone check found one microphone missing or deaf (an open MIC alert);
+ * - `moved`: the node hears another 4G mast than the one it was set up under (an open MOVED alert);
+ * - `soilzero`: a probe read exactly 0 % water at every reading of the last two days, which no soil does;
+ * - `probe`: a probe has sent nothing for a day longer than the node itself.
+ */
+export type Attention =
+  | { kind: "nocharge"; since: number; days: number; atLeast: boolean; fromV: number; toV: number }
+  | { kind: "nobird"; lastBird: number | null; days: number; queued: number | null }
+  | { kind: "mic"; since: number | null; detail: MicDetail }
+  | { kind: "moved"; since: number }
+  | { kind: "soilzero"; depthCm: number | null }
+  | { kind: "probe"; depthCm: number | null; lastAt: number };
+/** What `micText` (src/lib/mics.ts) needs from a MIC alert, and nothing else from it. */
+export type MicDetail = { src: string | null; state: string | null; mic: string | null; mode: string | null; db: number | null; bands: number[] };
 
 export type NodeStatusOut = {
   now: number;
@@ -89,6 +131,10 @@ export type NodeStatusOut = {
   box: { diskFreeMb: number | null; unsent: number | null; clipsWaiting: number | null; load1: number | null };
   /** the lines in the tiles: the last fifteen minutes when live, else the last posts */
   spark: { span: "live" | "posts"; v: Pt[]; piW: Pt[]; pvW: Pt[]; cpuC: Pt[]; rsrp: Pt[]; vwc: Pt[] };
+  /** where the battery guard lets it start again (the heartbeat's `recoveryV`, else the default) */
+  recoveryV: number;
+  /** what wants a person, most pressing first (see `Attention`) */
+  attention: Attention[];
 };
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -125,6 +171,80 @@ const isoMs = (v: unknown) => (typeof v === "string" && Number.isFinite(Date.par
 function holdOf(v: unknown): NodeStatusOut["hold"] {
   const h = obj(v);
   return h ? { since: isoMs(h.since), boardC: num(h.boardC), why: str(h.why), retryAt: isoMs(h.retryAt) } : null;
+}
+
+/** A charge controller's word that the battery took a charge at that heartbeat (VE.Direct: power from the panel, a
+ * charging state or a yield today). The Witty Pi alone cannot say. */
+export function charging(m: Record<string, unknown> | null | undefined): boolean {
+  if (!m) return false;
+  const pv = num(m.pvW), y = num(m.yieldTodayWh), c = str(m.charge);
+  return (pv !== null && pv >= 1) || (y !== null && y > 0) || c === "bulk" || c === "absorption" || c === "float";
+}
+
+/** `nocharge`: the run of local days at the end of the readings on which the battery never rose, when it is long and
+ * deep enough and no charge controller said it charged in it. */
+function noCharge(pts: NonNullable<StatusInput["battery"]>, zone: string): Extract<Attention, { kind: "nocharge" }> | null {
+  if (pts.length < 2) return null;
+  const days: { day: number; maxV: number; at: number }[] = [];
+  for (const p of pts) {
+    const day = dayStart(p.t, zone), d = days[days.length - 1];
+    if (!d || d.day !== day) days.push({ day, maxV: p.v, at: p.t });
+    else if (p.v > d.maxV) { d.maxV = p.v; d.at = p.t; }
+  }
+  let k = days.length - 1;
+  while (k > 0 && days[k].maxV <= days[k - 1].maxV + NOCHARGE_RISE_V) k--;
+  const run = days.slice(k), last = pts[pts.length - 1];
+  const span = Math.round((run[run.length - 1].day - run[0].day) / DAY);
+  if (run.length < NOCHARGE_MIN_DAYS || span < NOCHARGE_MIN_DAYS - 1) return null;
+  if (run[0].maxV - last.v < NOCHARGE_MIN_DROP_V) return null;
+  if (pts.some((p) => p.t >= run[0].day && p.charge)) return null;
+  return { kind: "nocharge", since: run[0].at, days: span, atLeast: k === 0, fromV: run[0].maxV, toV: last.v };
+}
+
+/** What wants a person, from the input and what `statusFrom` read from it (see `Attention`), most pressing first. */
+function attentionFrom(i: StatusInput, unsent: number | null, postAt: number | null): Attention[] {
+  const out: Attention[] = [];
+  const nc = noCharge(i.battery ?? [], i.zone);
+  if (nc) out.push(nc);
+
+  // the local days after the last bird's day on which the node posted from a listening window
+  const lastBird = i.sound.last?.t ?? null;
+  const birdDay = lastBird !== null ? dayStart(lastBird, i.zone) : -Infinity;
+  const days = new Set<number>();
+  for (const b of i.beats) {
+    const day = dayStart(b.t, i.zone);
+    if (day > birdDay && str(b.metrics?.window)) days.add(day);
+  }
+  if (days.size >= NOBIRD_DAYS) out.push({ kind: "nobird", lastBird, days: days.size, queued: unsent });
+
+  // the AudioMoth's USB state on the newest heartbeat that has one; an open MIC alert from it says the same
+  let usb: ReturnType<typeof micUsb> = null;
+  for (let k = i.beats.length - 1; k >= 0 && !usb; k--) usb = micUsb(i.beats[k].metrics?.mic);
+  const alerts = i.alerts ?? [];
+  const micAlerts = alerts.filter((a) => a.kind === "MIC").sort((a, b) => a.since - b.since);
+  if (usb?.fallback) {
+    const open = micAlerts.find((a) => a.detail?.src === "usb");
+    out.push({ kind: "mic", since: open?.since ?? null, detail: { src: "usb", state: usb.state, mic: "audiomoth", mode: usb.mode, db: null, bands: [] } });
+  }
+  for (const a of micAlerts) {
+    if (a.detail?.src === "usb" && (usb || out.some((x) => x.kind === "mic" && x.detail.src === "usb"))) continue;
+    const d = a.detail ?? {};
+    out.push({
+      kind: "mic", since: a.since,
+      detail: { src: str(d.src), state: str(d.state), mic: str(d.mic), mode: str(d.mode), db: num(d.db), bands: Array.isArray(d.bands) ? d.bands.filter((x): x is number => typeof x === "number") : [] },
+    });
+  }
+  const moved = alerts.filter((a) => a.kind === "MOVED").sort((a, b) => a.since - b.since)[0];
+  if (moved) out.push({ kind: "moved", since: moved.since });
+
+  for (const p of i.soil) {
+    const recent = p.rows.filter((r) => i.now - r.t < 2 * DAY && r.vwc !== null);
+    if (recent.length >= 3 && recent.every((r) => r.vwc === 0)) out.push({ kind: "soilzero", depthCm: p.depthCm });
+    // a probe that stopped while the node goes on posting: measured against the node's own last post, so a node that
+    // is asleep or gone does not make every probe look broken
+    else if (p.lastAt != null && postAt !== null && i.now - postAt < 2 * DAY && p.lastAt < postAt - DAY) out.push({ kind: "probe", depthCm: p.depthCm, lastAt: p.lastAt });
+  }
+  return out;
 }
 
 export function statusFrom(i: StatusInput): NodeStatusOut {
@@ -206,8 +326,15 @@ export function statusFrom(i: StatusInput): NodeStatusOut {
     };
   }
 
+  // the guard's restart level: after a stop the node turns its guard off until it is warm (registers at 255, sent as
+  // null), so the newest post that names one
+  let recoveryV: number | null = null;
+  for (let k = i.beats.length - 1; k >= 0 && recoveryV === null; k--) recoveryV = num(i.beats[k].metrics?.recoveryV);
+  const postAt = last?.t ?? i.seenAt;
+  const unsent = num(m?.unsent);
+
   return {
-    now: i.now, zone: i.zone, state, source: live ? "live" : last ? "post" : null, liveEver: i.liveEver, at, postAt: last?.t ?? i.seenAt, via,
+    now: i.now, zone: i.zone, state, source: live ? "live" : last ? "post" : null, liveEver: i.liveEver, at, postAt, via,
     window, offWindow, wake: str(m?.wake), hold: holdOf(offWindow === "hold" ? m?.hold : null),
     upSince: running && uptimeS !== null && at !== null ? at - uptimeS * 1000 : null,
     next,
@@ -216,8 +343,10 @@ export function statusFrom(i: StatusInput): NodeStatusOut {
     link: { operator: plmn ? (OPERATORS[plmn] ?? `network ${plmn}`) : null, rsrp, rssi, bars: bars(rsrp, rssi), wifiDbm: via === "wifi" ? (live?.net.dBm ?? num(obj(m?.net)?.dBm)) : null, at: cell ? cellAt : null },
     sound: i.sound,
     soil: soilLast,
-    box: { diskFreeMb: num(m?.diskFreeMb), unsent: num(m?.unsent), clipsWaiting: num(m?.clipsWaiting), load1: num(m?.load1) },
+    box: { diskFreeMb: num(m?.diskFreeMb), unsent, clipsWaiting: num(m?.clipsWaiting), load1: num(m?.load1) },
     spark,
+    recoveryV: recoveryV ?? LOW_BATTERY_OK_V,
+    attention: attentionFrom(i, unsent, postAt),
   };
 }
 

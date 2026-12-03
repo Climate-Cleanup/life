@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 const nav = [
+  ["/nodes", "Nodes"],
   ["/map", "Map"],
   ["/places", "Places"],
   ["/docs/greenpaper", "Green paper"],

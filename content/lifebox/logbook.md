@@ -7,6 +7,14 @@ The [build guide](index.md) tells you what to do. This page tells you why it say
 
 An entry is one of three kinds: a **learning** (something we now know), a **change** (something we did about it), or a **fun fact** (neither, but worth keeping).
 
+## 3 December 2026
+
+### The node went dark, and its page said it would start again
+
+*Learning.* On 2 December at 09:14 node 1 switched itself off at 12.58 V: its battery guard did what it is there for. Its page said it would start again above 13.0 V. That was true and of no use, because in the nine days before, its battery had only gone down, from 13.31 V on 23 November to 12.58 V, with no day's highest reading above the day before, so nothing was coming in that would lift it there. The same page showed four more things a person should go and look at, each in its own tile and none of them as something to do: no bird since 29 November, a different 4G mast since 23 November than the one it was set up under, the probe at 10 cm reading 0 % water at every reading since 4 November, which no soil does, and the probe at 30 cm silent since 14 November. And the way to a node's page went through the map.
+
+*Change.* The status panel now opens with what needs a person, read from what the node posted and nothing modelled: a battery that has only gone down for four days or more (each day's highest reading at most 0.07 V above the day before, at least 0.2 V lower over the run, and no charge seen in it); no bird on three or more days the node listened, with the posts still waiting on it; a microphone the node or its weekly check reports; another mast; a probe at 0 % in every reading of two days; a probe silent while the node went on posting. A node that saved its battery now says how long its battery has only gone down, instead of promising a start that nothing will bring. It gives no date for when the battery runs out: a LiFePO4 battery holds nearly the same voltage from full to almost empty, so a date read from its volts would be a guess. The live board shows the same list in a few words, in Dutch and English. And every node is now on one page, [Life Nodes](https://life.oncra.org/nodes), with its state, battery, last bird and that list, first in the menu and linked from the home page. ([#201](https://github.com/oncra/life/pull/201))
+
 ## 24 November 2026
 
 ### Three models on one microphone, without a new image

@@ -8,16 +8,11 @@ export const dynamic = "force-dynamic";
 
 const NODE_DOT = { listening: "bg-accent sig-glow", asleep: "bg-white border border-[#7a7a72]", quiet: "bg-amber-500", silent: "bg-[#7a7a72]" } as const;
 
-/** The first node that ever reported and how it is doing (asleep between its listening windows is not quiet): one
- * tap from the top of the page instead of through the map. */
-async function firstNode() {
-  const first = (await nodeStates().catch(() => []))[0];
-  return first ? { href: `/places/${first.slug}/node`, status: first.status } : null;
-}
-
 export default async function Home() {
   const [places, obs, devices] = await Promise.all([prisma.place.count(), prisma.satelliteObs.count(), prisma.device.count()]).catch(() => [0, 0, 0]);
-  const first = await firstNode();
+  // every node that has reported and how it is doing (asleep between its listening windows is not quiet): one tap from
+  // the top of the page to the list of nodes, instead of through the map
+  const nodes = await nodeStates().catch(() => []);
   return (
     <div className="mx-auto max-w-6xl px-4">
       <section className="py-16 md:py-24 grid md:grid-cols-5 gap-10 items-start">
@@ -28,9 +23,12 @@ export default async function Home() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/map" className="px-4 py-2 rounded-md bg-accent text-white text-sm font-medium">Open the map</Link>
-            {first && (
-              <Link href={first.href} title={`Life Node 1: ${first.status}`} className="px-4 py-2 rounded-md border border-line bg-white text-sm font-medium inline-flex items-center gap-2 hover:border-accent">
-                <span className={`inline-block w-2.5 h-2.5 rounded-full ${NODE_DOT[first.status]}`} aria-hidden="true" />Life Node 1 →
+            {nodes.length > 0 && (
+              <Link href="/nodes" className="px-4 py-2 rounded-md border border-line bg-white text-sm font-medium inline-flex items-center gap-2 hover:border-accent">
+                <span className="inline-flex gap-1" aria-hidden="true">
+                  {nodes.map((n) => <span key={n.slug} className={`inline-block w-2.5 h-2.5 rounded-full ${NODE_DOT[n.status]}`} />)}
+                </span>
+                The Life Nodes →
               </Link>
             )}
             <Link href="/node" className="px-4 py-2 rounded-md bg-foreground text-white text-sm font-medium">Build a Life Node yourself →</Link>
@@ -87,7 +85,7 @@ export default async function Home() {
             <p className="mt-3 text-sm text-muted leading-relaxed">{NODE_LEAD}</p>
             <p className="mt-3 text-sm text-muted leading-relaxed"><span className="font-medium text-foreground">Why that scales.</span> {NODE_SCALE}</p>
             <p className="mt-3 text-xs text-muted leading-relaxed">
-              The picture is an impression of the design, not a photograph. The first node runs on a bench in Amsterdam: <Link className="underline" href="/places/bench-tolhuisweg/node">what it hears</Link>.
+              The picture is an impression of the design, not a photograph. The nodes that run now, and how each one is doing: <Link className="underline" href="/nodes">the Life Nodes</Link>.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href="/node" className="px-4 py-2 rounded-md bg-accent text-white text-sm font-medium">Build it yourself, step by step →</Link>

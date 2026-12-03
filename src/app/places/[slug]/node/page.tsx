@@ -102,15 +102,16 @@ export default async function NodePage({ params, searchParams }: Props) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="text-xs text-muted">
-        <Link href="/places" className="underline">Places</Link> / {stored.public || exact ? <Link href={`/places/${stored.slug}`} className="underline">{stored.slug}</Link> : stored.slug} / node
+        <Link href="/nodes" className="underline">Nodes</Link> / {stored.public || exact ? <Link href={`/places/${stored.slug}`} className="underline">{stored.slug}</Link> : stored.slug} / node
       </div>
       <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold flex items-center gap-3"><span className={`inline-block w-3.5 h-3.5 rounded-full ${STATUS_BG[status]} ${status === "live" ? "sig-glow" : ""}`} />Life Node at {stored.name}</h1>
           <p className="text-sm text-muted mt-1 max-w-3xl">What the box measured and how it was doing, over time. Nothing here is modelled: every point is a post the node made. Times are local to the place ({data.zone}); the grey bands are nights.{point.radiusM ? ` The location is shown to within ${(point.radiusM / 1000).toFixed(0)} km.` : ""}</p>
         </div>
-        <div className="flex gap-1 text-sm">
+        <div className="flex flex-wrap gap-1 text-sm">
           {RANGES.map((r) => <Link key={r.key} href={q(r.key)} className={`rounded-full px-3 py-1 border ${r.key === range ? "bg-foreground text-white border-foreground" : "border-line bg-white hover:border-accent"}`}>{r.label}</Link>)}
+          <Link href={`/places/${stored.slug}/demo`} className="ml-2 rounded-full px-3 py-1 border border-line bg-white hover:border-accent">Live board</Link>
         </div>
       </div>
 
