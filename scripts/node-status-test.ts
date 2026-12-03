@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { bars, liveOf, statusFrom, throttleOf, type LiveRow, type StatusBeat, type StatusInput } from "../src/lib/node-status";
 import { METHOD_RULES, ruleWindows } from "../src/lib/listening";
+import { attentionShort, attentionText } from "../src/lib/node-attention";
 
 const LAT = 52.38, LON = 4.92, ZONE = "Europe/Amsterdam";
 const H = 3600e3;
@@ -138,5 +139,91 @@ assert.deepEqual(throttleOf("0x0"), { slowedNow: false, slowedSinceBoot: false, 
 assert.deepEqual(throttleOf("0x50005"), { slowedNow: true, slowedSinceBoot: true, lowVoltage: true });
 assert.deepEqual(throttleOf("0x20000"), { slowedNow: false, slowedSinceBoot: true, lowVoltage: false });
 assert.equal(throttleOf("hot"), null);
+
+// --- what wants a person (`attention`), from node 1 at De Groene Afslag, 23 November to 2 December 2026 ---
+// its battery at every post (Witty Pi, no charge controller): charged and set out on 23 Nov, then only down
+const n1 = Date.parse("2026-12-03T10:46:18Z");
+const volts: [string, number][] = [
+  ["2026-11-22T08:34:20Z", 13.13], ["2026-11-23T06:38:57Z", 12.45], ["2026-11-23T15:34:46Z", 13.25], ["2026-11-23T15:42:03Z", 13.19],
+  ["2026-11-23T16:27:41Z", 13.31], ["2026-11-23T16:34:45Z", 13.25], ["2026-11-24T06:40:39Z", 13.31], ["2026-11-24T08:37:20Z", 13.31],
+  ["2026-11-25T06:42:15Z", 13.31], ["2026-11-25T08:38:49Z", 13.19], ["2026-11-26T06:43:35Z", 13.19], ["2026-11-26T08:40:18Z", 13.13],
+  ["2026-11-27T06:45:00Z", 13.13], ["2026-11-27T08:41:43Z", 13.07], ["2026-11-28T06:46:30Z", 13.07], ["2026-11-28T08:43:08Z", 13.13],
+  ["2026-11-29T06:47:54Z", 13.13], ["2026-11-29T08:44:31Z", 13.07], ["2026-11-30T06:49:13Z", 13.0], ["2026-11-30T08:45:52Z", 12.94],
+  ["2026-12-01T06:50:39Z", 12.94], ["2026-12-01T08:47:11Z", 12.82], ["2026-12-02T06:52:00Z", 12.82], ["2026-12-02T08:14:13Z", 12.58],
+];
+const battery = volts.map(([t, v]) => ({ t: Date.parse(t), v, charge: false }));
+// a post at the start and the end of each morning window, the last one the guard's stop
+const n1beats = volts.slice(-8).map(([t, v], k, all) => beat(Date.parse(t), k === all.length - 1 ? "shutdown" : "hourly",
+  { window: "winter", vinV: v, unsent: k === all.length - 1 ? 4 : 0, recoveryV: k === all.length - 1 ? null : 13, wake: k === all.length - 1 ? "low-voltage" : "alarm" }));
+const raven = Date.parse("2026-11-29T07:50:43Z");
+const n1input = (over: Partial<StatusInput> = {}) => base({
+  now: n1, beats: n1beats, battery,
+  sound: { today: 0, week: 2, detectionsToday: 0, last: { species: "Common Raven", t: raven }, perHour: Array(24).fill(0) }, ...over,
+});
+s = statusFrom(n1input());
+assert.equal(s.state, "saving");
+assert.equal(s.recoveryV, 13, "the guard's level from the newest post that names one (the stop post turns it off)");
+const nc = s.attention.find((a) => a.kind === "nocharge");
+assert.deepEqual(nc, { kind: "nocharge", since: Date.parse("2026-11-23T16:27:41Z"), days: 9, atLeast: false, fromV: 13.31, toV: 12.58 }, "down since the day it was charged");
+assert.deepEqual(s.attention.find((a) => a.kind === "nobird"), { kind: "nobird", lastBird: raven, days: 3, queued: 4 }, "30 Nov, 1 and 2 Dec without a bird");
+assert.equal(s.attention[0].kind, "nocharge", "the battery first");
+// a charge controller that said it charged in the run: no warning, whatever the voltage did
+assert.ok(!statusFrom(n1input({ battery: battery.map((b, k) => ({ ...b, charge: k === 15 })) })).attention.some((a) => a.kind === "nocharge"));
+// three days down is not yet a run; nor is a battery that rose yesterday
+assert.ok(!statusFrom(n1input({ battery: battery.slice(-6) })).attention.some((a) => a.kind === "nocharge"));
+const risen = [...battery, { t: Date.parse("2026-12-03T07:00:00Z"), v: 13.2, charge: false }];
+assert.ok(!statusFrom(n1input({ battery: risen })).attention.some((a) => a.kind === "nocharge"), "a day that rose more than one step is a charge");
+// readings that start inside the run: it may be longer than it shows
+assert.equal((statusFrom(n1input({ battery: battery.slice(8) })).attention.find((a) => a.kind === "nocharge") as { atLeast: boolean } | undefined)?.atLeast, true);
+// a bird yesterday morning: nothing to say about the microphone
+assert.ok(!statusFrom(n1input({ sound: { today: 0, week: 2, detectionsToday: 0, last: { species: "Common Raven", t: Date.parse("2026-12-01T07:30:00Z") }, perHour: Array(24).fill(0) } })).attention.some((a) => a.kind === "nobird"));
+assert.equal(statusFrom(base()).attention.length, 0, "nothing to say about a node that never posted");
+assert.equal(statusFrom(base()).recoveryV, 13, "the default restart level");
+
+// the soil: a probe that reads 0 % at every reading is not in the ground; a probe silent for a day longer than the node
+const zeros = [0, 1, 2, 3, 4].map((k) => ({ t: Date.parse("2026-12-02T06:44:00Z") + k * 20 * 6e4, vwc: 0, tempC: 25.8 }));
+s = statusFrom(n1input({ soil: [{ depthCm: 10, lastAt: zeros[4].t, rows: zeros }, { depthCm: 30, lastAt: Date.parse("2026-11-14T07:00:00Z"), rows: [] }] }));
+assert.deepEqual(s.attention.filter((a) => a.kind === "soilzero" || a.kind === "probe"), [
+  { kind: "soilzero", depthCm: 10 },
+  { kind: "probe", depthCm: 30, lastAt: Date.parse("2026-11-14T07:00:00Z") },
+]);
+// a probe in wet soil, and one that stopped together with the node: neither
+s = statusFrom(n1input({ now: n1 + 3 * 864e5, soil: [{ depthCm: 10, lastAt: zeros[4].t, rows: zeros.map((r) => ({ ...r, vwc: 31 })) }, { depthCm: 30, lastAt: Date.parse("2026-12-02T07:00:00Z"), rows: [] }] }));
+assert.ok(!s.attention.some((a) => a.kind === "soilzero" || a.kind === "probe"));
+
+// the microphone and the mast: the AudioMoth's USB state on the heartbeat, open MIC and MOVED alerts
+s = statusFrom(n1input({
+  beats: [...n1beats.slice(0, -1), { ...n1beats[n1beats.length - 1], metrics: { ...n1beats[n1beats.length - 1].metrics, mic: "audiomoth/unplugged" } }],
+  alerts: [
+    { kind: "MOVED", since: Date.parse("2026-11-23T15:34:46Z"), detail: null },
+    { kind: "MIC", since: Date.parse("2026-11-03T08:00:00Z"), detail: { n: 0, day: "2026-11-03", mic: "i2s", state: "missing" } },
+    { kind: "MIC", since: Date.parse("2026-12-02T06:52:00Z"), detail: { src: "usb", mic: "audiomoth", state: "unplugged", mode: "audiomoth" } },
+  ],
+}));
+const mics = s.attention.filter((a) => a.kind === "mic");
+assert.equal(mics.length, 2, "the USB state once, however it came, and the weekly check's alert beside it");
+assert.deepEqual(mics[0], { kind: "mic", since: Date.parse("2026-12-02T06:52:00Z"), detail: { src: "usb", state: "unplugged", mic: "audiomoth", mode: "audiomoth", db: null, bands: [] } });
+assert.equal(mics[1].kind === "mic" && mics[1].detail.state, "missing");
+assert.deepEqual(s.attention.find((a) => a.kind === "moved"), { kind: "moved", since: Date.parse("2026-11-23T15:34:46Z") });
+assert.ok(!JSON.stringify(s.attention).includes("cellId"), "never a cell");
+
+// every item has words in both languages, with its numbers and its day
+for (const a of s.attention.concat(statusFrom(n1input({ soil: [{ depthCm: 10, lastAt: zeros[4].t, rows: zeros }, { depthCm: 30, lastAt: Date.parse("2026-11-14T07:00:00Z"), rows: [] }] })).attention)) {
+  for (const lang of ["en", "nl"] as const) {
+    assert.ok(attentionText(a, lang, ZONE).length > 20, `${a.kind} ${lang}`);
+    const short = attentionShort(a, lang, ZONE);
+    assert.ok(short.length > 4 && short.length < 60, `${a.kind} ${lang} short: ${short}`);
+  }
+}
+assert.match(attentionText(nc!, "en", ZONE), /9 days, from 13\.31 V on Mon 23 Nov to 12\.58 V/);
+assert.match(attentionText(nc!, "nl", ZONE), /9 dagen alleen maar gezakt, van 13,31 V op ma 23 nov naar 12,58 V/);
+assert.match(attentionText({ kind: "nobird", lastBird: raven, days: 3, queued: 4 }, "en", ZONE), /^Since Sun 29 Nov no bird has come in, though it listened on 3 days since\..*\(4 posts waiting\)\.$/);
+// the board's short words: a few, with the same numbers and days
+assert.equal(attentionShort(nc!, "en", ZONE), "9 days, 13.31 → 12.58 V");
+assert.equal(attentionShort(nc!, "nl", ZONE), "9 dagen, 13,31 → 12,58 V");
+assert.equal(attentionShort({ kind: "nobird", lastBird: raven, days: 3, queued: 4 }, "nl", ZONE), "sinds zo 29 nov, 4 berichten wachten");
+assert.equal(attentionShort(mics[1], "en", ZONE), "I2S silent since Tue 3 Nov");
+assert.equal(attentionShort(mics[0], "nl", ZONE), "AudioMoth zit niet op USB");
+assert.equal(attentionShort({ kind: "probe", depthCm: 30, lastAt: Date.parse("2026-11-14T07:00:00Z") }, "en", ZONE), "30 cm silent since Sat 14 Nov");
 
 console.log("status: ok");

@@ -3,23 +3,14 @@ import { useEffect, useState, type ReactNode } from "react";
 import LineIcon from "@/components/LineIcon";
 import { ICON } from "@/components/icons";
 import { clockLabel, dayLabel, dayStart, spanLabel } from "@/lib/clock";
+import { attentionLead, attentionText } from "@/lib/node-attention";
 import { LIVE_EVERY_S, LIVE_FRESH_S, type NodeStatusOut, type Pt } from "@/lib/node-status";
+import { STATE } from "@/lib/node-words";
 
 // The node's state now, at the top of its dashboard: live while it is on WiFi or a cable (it reports every
 // LIVE_EVERY_S seconds and this panel asks every ten), its last readings while it is on 4G, asleep between its
-// windows. Server-rendered from `nodeStatus`, then kept fresh from /api/v1/places/{slug}/node/status.
-
-const STATE: Record<NodeStatusOut["state"], { label: string; dot: string; pulse?: boolean }> = {
-  live: { label: "Live", dot: "bg-[#5ee08a]", pulse: true },
-  listening: { label: "Listening", dot: "bg-[#5ee08a]" },
-  awake: { label: "Awake", dot: "bg-[#a7e3b6]" },
-  on: { label: "On", dot: "bg-[#a7e3b6]" },
-  asleep: { label: "Asleep", dot: "border-2 border-[#9fbea6]" },
-  saving: { label: "Saving its battery", dot: "bg-[#f0b429]" },
-  quiet: { label: "Quiet", dot: "bg-[#f0b429]" },
-  silent: { label: "Silent", dot: "bg-[#8a948c]" },
-  never: { label: "Not heard yet", dot: "bg-[#8a948c]" },
-};
+// windows. Server-rendered from `nodeStatus`, then kept fresh from /api/v1/places/{slug}/node/status. Under the state,
+// what wants a person (`attention`): read from its own posts and open alerts, like everything else here.
 const WAKE: Record<string, string> = {
   alarm: "woken by its schedule", button: "woken by the button", "power-connected": "started when the power came on",
   "voltage-restored": "started when the battery recovered", "low-voltage": "stopped by its battery guard", "over-temp": "acted on heat", "under-temp": "acted on cold",
@@ -86,11 +77,17 @@ export default function NodeStatus({ initial, src }: { initial: NodeStatusOut; s
     case "asleep": line = <>Asleep since {s.postAt ? clock(s.postAt) : "its last post"}{s.next?.kind === "wake" ? `, wakes ${when(s.next.at)} for its ${winName(s.next.name)}` : ""}</>; break;
     case "saving": {
       const h = s.hold, again = h?.retryAt != null ? ` It looks again ${when(h.retryAt)}.` : "";
+      const off = `Switched itself off ${s.postAt ? when(s.postAt) : ""} to keep the battery.`;
+      const back = (s.recoveryV ?? 13).toFixed(1);
+      // whether a charge is coming is read from the battery itself: a run of days in which it only went down says none is
+      const dry = (s.attention ?? []).find((a) => a.kind === "nocharge");
       line = h?.why === "cold"
         ? <>Waiting for warmth{h.since != null ? ` since ${when(h.since).replace(/^at /, "")}` : ""}: at its last look the box read {h.boardC != null ? `${h.boardC.toFixed(1)} °C` : "too cold"}, too cold for the battery to take a charge.{again}</>
         : h
-          ? <>Switched itself off {s.postAt ? when(s.postAt) : ""} to keep the battery. It stays off until its box is warm enough for the battery to charge.{again}</>
-          : <>Switched itself off {s.postAt ? when(s.postAt) : ""} to keep the battery; it starts again once the panel has lifted it above 13.0 V</>;
+          ? <>{off} It stays off until its box is warm enough for the battery to charge.{again}</>
+          : dry
+            ? <>{off} It starts again above {back} V, which takes a charge, and its battery has only gone down for {dry.atLeast ? "at least " : ""}the last {dry.days} days.</>
+            : <>{off} It starts again once a charge has lifted its battery above {back} V.</>;
       break;
     }
     case "quiet": {
@@ -202,6 +199,16 @@ export default function NodeStatus({ initial, src }: { initial: NodeStatusOut; s
           {s.liveEver ? `On WiFi or a cable it reports every ${LIVE_EVERY_S} seconds. On 4G it posts every three hours instead, to make its 500 MB SIM last ten years.` : "It posts every three hours while it is awake, so the numbers are from its last post."}
         </p>
       </div>
+      {(s.attention ?? []).length > 0 && (
+        <div role="note" aria-label="Needs attention" className="mt-4 rounded-xl border border-[#f0b429]/45 bg-[#f0b429]/[0.09] p-3">
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.1em] text-[#f6d78a]">
+            <span className="inline-block h-2 w-2 rounded-full bg-[#f0b429]" />Needs attention
+          </div>
+          <ul className="mt-1.5 space-y-1 text-sm leading-snug text-[#f3ead2]">
+            {s.attention.map((a, k) => <li key={`${a.kind}-${k}`}><span className="font-semibold text-white">{attentionLead(a)}.</span> {attentionText(a, "en", z)}</li>)}
+          </ul>
+        </div>
+      )}
       {bar && (
         <div className="mt-4">
           <div className="flex flex-wrap justify-between gap-x-4 text-[11px] text-[#a9c4ad]"><span>{bar.left}</span><span>{bar.right}</span></div>
