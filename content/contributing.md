@@ -6,14 +6,14 @@ order: 15
 
 # Contributing
 
-Repository: [github.com/oncra/life](https://github.com/oncra/life). Code Apache-2.0, documents CC BY 4.0.
+Repository: [github.com/Climate-Cleanup/life](https://github.com/Climate-Cleanup/life). Code Apache-2.0, documents CC BY 4.0.
 
 ## Run it
 
 Requirements: Docker with Compose, a host with 2 GB RAM, a domain pointing at it.
 
 ```bash
-git clone https://github.com/oncra/life.git /opt/life && cd /opt/life
+git clone https://github.com/Climate-Cleanup/life.git /opt/life && cd /opt/life
 cp deploy/env.example .env   # set POSTGRES_PASSWORD, ADMIN_API_KEY, SITE_HOST, SITE_URL
 docker compose up -d --build
 docker compose logs -f worker   # watch the satellite backfill

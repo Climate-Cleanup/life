@@ -6,7 +6,7 @@ order: 3
 
 # The kit: Life node v1
 
-> **Building one?** The step-by-step plan, in plain language with instructions for an AI agent at every step, is at **[life.oncra.org/node](https://life.oncra.org/node)**.
+> **Building one?** The step-by-step plan, in plain language with instructions for an AI agent at every step, is at **[lifeoracle.org/node](https://lifeoracle.org/node)**.
 
 One box, one post, one radio. A landowner gets a sealed enclosure with a solar panel and two probe cables. They drive in a post, hang the box, push the probes into the ground. Everything else was done before it shipped. Prices and stock checked on live shop pages, most recently on 2026-09-16, when the first set was ordered. Incl. VAT unless a line says otherwise. The order list in the repository is the source of truth; this table is a description of it.
 
@@ -95,7 +95,7 @@ Listening for life has many good tools, and the Life Node is one of them. Each w
 | Song Meter SM5 | professional recorder with two channels | €915 | none | 4, for the cards | about €572 (€92) |
 | Frontier Labs Solar BAR | years of recording on its own 10 W panel and battery, far from anything; delivered in three to six weeks, and sold without a microphone ([Veldshop](https://www.veldshop.nl/nl/frontier-labs-solar-bar-bio-akoestische-recorder.html)) | €935, and €73 for its standard microphone | none | 4, for the cards | about €581 (€101) |
 | Song Meter Mini Bat 2 Li-ion | the professional standard for bats, up to 125 ten-hour nights ([Veldshop](https://www.veldshop.nl/nl/song-meter-mini-bat-2-li-ion.html)) | €999 | none | 4, for the cards | about €580 (€100) |
-| **Life Node v1** | a field or food forest far from WiFi and power, for years: birds and bats named in the box, and the soil | about €797 in parts, built with the [guide](https://life.oncra.org/node) | none: the €13 SIM in the parts covers ten years | none: only when an alert asks | **about €80** |
+| **Life Node v1** | a field or food forest far from WiFi and power, for years: birds and bats named in the box, and the soil | about €797 in parts, built with the [guide](https://lifeoracle.org/node) | none: the €13 SIM in the parts covers ten years | none: only when an alert asks | **about €80** |
 
 ### Side by side
 
@@ -138,7 +138,7 @@ Where a house's WiFi reaches the spot, a PUC Bat Edition is a better buy than a 
 
 Open is not one licence. The code in this repository is Apache-2.0 and these pages are CC BY 4.0, but BirdNET-Go and BirdNET's model, which run on the node, are CC BY-NC-SA 4.0, for non-commercial use, and so is BirdNET-Pi. The [hardware guide](hardware.md) lists what each licence allows.
 
-**We would love to work with makers who build in the open.** Several already do. EasyComp Zeeland sells its Watch Houses without profit and runs them on the open-source BirdNET-Pi. Open Acoustic Devices publishes the AudioMoth's firmware and apps under MIT, and its USB microphone is the node's bat microphone. [Bugg](https://www.bugg.xyz/), from Imperial College London, publishes its whole hardware design and runs TABMON's 108 stations across Europe. BirdWeather's open API already lets any PUC's birds flow into the Life Oracle. If you make, sell or run listening or soil devices and share your designs or software openly, we would like to hear from you: to measure side by side on the same post, to build or assemble nodes together, or to bring your device's readings into the Life Oracle. The code is on [GitHub](https://github.com/oncra/life); open an issue there or write to [sven@climatecleanup.org](mailto:sven@climatecleanup.org).
+**We would love to work with makers who build in the open.** Several already do. EasyComp Zeeland sells its Watch Houses without profit and runs them on the open-source BirdNET-Pi. Open Acoustic Devices publishes the AudioMoth's firmware and apps under MIT, and its USB microphone is the node's bat microphone. [Bugg](https://www.bugg.xyz/), from Imperial College London, publishes its whole hardware design and runs TABMON's 108 stations across Europe. BirdWeather's open API already lets any PUC's birds flow into the Life Oracle. If you make, sell or run listening or soil devices and share your designs or software openly, we would like to hear from you: to measure side by side on the same post, to build or assemble nodes together, or to bring your device's readings into the Life Oracle. The code is on [GitHub](https://github.com/Climate-Cleanup/life); open an issue there or write to [sven@climatecleanup.org](mailto:sven@climatecleanup.org).
 
 ## How it is mounted
 

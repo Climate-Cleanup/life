@@ -42,7 +42,7 @@ SIMPLE = MODE == "simple"  # the simple alarm: read and reported, never silenced
 PIN = {k: int(os.environ.get(f"GUARD_PIN_{k}", d)) for k, d in (("ALARM", 10), ("LOOP_A", 11), ("LOOP_B", 9), ("DISARM", 26))}
 STATE = Path(os.environ.get("LIFE_STATE", "/var/lib/life-node"))
 CACHE = STATE / "maintenance.json"
-API = os.environ.get("LIFE_API", "https://life.oncra.org/api/v1").rstrip("/")
+API = os.environ.get("LIFE_API", "https://lifeoracle.org/api/v1").rstrip("/")
 TOKEN = os.environ.get("LIFE_DEVICE_TOKEN")
 LOOPS = {0: "none", 1: "lid", 2: "panel", 3: "tilt"}
 LOCK = Path(os.environ.get("GUARD_LOCK", "/run/life-guard.lock"))

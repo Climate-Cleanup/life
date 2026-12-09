@@ -8,13 +8,30 @@
 	}
 }
 
-# Short domains for the project: lifenodes.org points at the build guide of the
-# Life Node, lifeoracle.org at the Life Oracle itself. Temporary redirects, so
-# either can later serve its own site without browsers having cached a move.
-lifenodes.org, www.lifenodes.org {
-	redir https://life.oncra.org/node 302
+www.lifeoracle.org {
+	redir https://lifeoracle.org{uri} 302
 }
 
-lifeoracle.org, www.lifeoracle.org {
-	redir https://life.oncra.org{uri} 302
+# The short domain of the Life Node lands on its build guide. A temporary redirect, so it can later serve its own
+# site without browsers having cached a move.
+lifenodes.org, www.lifenodes.org {
+	redir https://lifeoracle.org/node 302
+}
+
+# The site's address until 9 December 2026. Nodes in the field, the Life Clips app and the push scripts made before
+# that day post to life.oncra.org/api/v1, and a redirect would drop what they post. So everything a program asks for
+# is still answered here, and only a page a person opens moves on to lifeoracle.org.
+life.oncra.org {
+	encode zstd gzip
+	@page {
+		method GET HEAD
+		not path /api/* /_next/* /download/*
+	}
+	redir @page https://lifeoracle.org{uri} 302
+	reverse_proxy app:3000
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
 }

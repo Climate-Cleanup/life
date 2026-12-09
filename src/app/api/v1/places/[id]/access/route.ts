@@ -34,7 +34,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     create: { userId: user.id, placeId: place.id, role: parsed.data.role ?? "owner" },
     update: { role: parsed.data.role ?? "owner" },
   });
-  return json({ place: place.slug, email, role: row.role, signIn: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://life.oncra.org"}/me` }, 201);
+  return json({ place: place.slug, email, role: row.role, signIn: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://lifeoracle.org"}/me` }, 201);
 }
 
 export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {

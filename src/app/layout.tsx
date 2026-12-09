@@ -10,7 +10,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: "Life Oracle",
   description: "An open standard and open software for measuring whether life is thriving in a place. Satellite, sound and soil, combined.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://life.oncra.org"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://lifeoracle.org"),
 };
 
 const nav = [
@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {nav.map(([href, label]) => (
                 <Link key={href} href={href} className="hover:text-foreground whitespace-nowrap">{label}</Link>
               ))}
-              <a href="https://github.com/oncra/life" className="hover:text-foreground whitespace-nowrap">GitHub</a>
+              <a href="https://github.com/Climate-Cleanup/life" className="hover:text-foreground whitespace-nowrap">GitHub</a>
             </nav>
             <AccountLink />
           </div>
@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="mx-auto max-w-6xl px-4 py-6 flex flex-wrap gap-x-6 gap-y-2">
             <span>Open standard (CC BY 4.0) and open software (Apache-2.0).</span>
             <span>Satellite data: Copernicus Sentinel-2 via Earth Search (Element 84). Basemap: Sentinel-2 cloudless by EOX, OpenStreetMap.</span>
-            <span>An Oncra / Climate Cleanup initiative.</span>
+            <span>A Climate Cleanup Foundation initiative.</span>
           </div>
         </footer>
       </body>

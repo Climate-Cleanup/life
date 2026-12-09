@@ -30,7 +30,7 @@ export function cellKey(c: CellIn | null | undefined): Key | null {
 async function beacondb(k: Key): Promise<Omit<CellPos, "at"> | null> {
   const r = await fetch("https://api.beacondb.net/v1/geolocate", {
     method: "POST",
-    headers: { "content-type": "application/json", "user-agent": "life-oracle (life.oncra.org)" },
+    headers: { "content-type": "application/json", "user-agent": "life-oracle (lifeoracle.org)" },
     body: JSON.stringify({ considerIp: false, cellTowers: [{ radioType: k.radio, mobileCountryCode: k.mcc, mobileNetworkCode: k.mnc, locationAreaCode: k.tac, cellId: k.cid }] }),
     signal: AbortSignal.timeout(6000),
   });

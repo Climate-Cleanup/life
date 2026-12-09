@@ -6,7 +6,7 @@ order: 2
 
 # Life Oracle specification, version 0.1
 
-Status markers: **built** (runs on life.oncra.org today), **specified** (agreed rule, not yet implemented), **open** (needs a decision).
+Status markers: **built** (runs on lifeoracle.org today), **specified** (agreed rule, not yet implemented), **open** (needs a decision).
 
 ## 1. Unit of assessment
 

@@ -2,7 +2,7 @@
 // and an HTTP API needs no SMTP at all). Only sign-in codes go out this way.
 export async function sendMail(m: { to: string; subject: string; text: string }) {
   const key = process.env.BREVO_API_KEY;
-  const from = process.env.MAIL_FROM ?? "life@oncra.org";
+  const from = process.env.MAIL_FROM ?? "life@lifeoracle.org";
   const name = process.env.MAIL_FROM_NAME ?? "Life Oracle";
   if (!key) {
     if (process.env.NODE_ENV !== "production") { console.log(`[mail to ${m.to}] ${m.subject}\n${m.text}`); return; }

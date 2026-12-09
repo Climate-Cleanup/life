@@ -8,7 +8,7 @@
 #                                                                       signed ad hoc, nothing sent: DIR/Life-Clips-Mac.zip
 #
 # On a Mac with Apple's command line tools (codesign, notarytool, stapler, lipo, sips, iconutil) and gh with write
-# access to oncra/life. The secrets stay out of the repository, named by the environment:
+# access to Climate-Cleanup/life. The secrets stay out of the repository, named by the environment:
 #   DEVID_KEY, DEVID_CERT                    the Developer ID Application key (PEM) and its certificate (.cer)
 #   SLAGEN_ASC_KEY_PATH, SLAGEN_ASC_KEY_ID,  an App Store Connect API key, for the notary service
 #   SLAGEN_ASC_ISSUER_ID
@@ -36,7 +36,7 @@ else
     [ -n "${!v:-}" ] || { echo "$v is not set (the credential store's .env)" >&2; exit 2; }
   done
   src=$work
-  gh release download "$tag" -R oncra/life -D "$src" -p "$arm" -p "$intel"
+  gh release download "$tag" -R Climate-Cleanup/life -D "$src" -p "$arm" -p "$intel"
 fi
 
 # the app: one program for both kinds of Mac, the page's icon, the bundle's description
@@ -96,5 +96,5 @@ fi
 xcrun stapler staple "$app"
 spctl --assess --type execute --verbose=2 "$app"
 ditto -c -k --keepParent "$app" "$work/Life-Clips-Mac.zip"
-gh release upload "$tag" "$work/Life-Clips-Mac.zip" -R oncra/life --clobber
+gh release upload "$tag" "$work/Life-Clips-Mac.zip" -R Climate-Cleanup/life --clobber
 echo "Life-Clips-Mac.zip is on $tag: signed, notarized and stapled"

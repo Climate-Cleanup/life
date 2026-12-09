@@ -14,7 +14,7 @@ for (const f of files) {
     for (const m of line.matchAll(/\]\(([^)\s]+)\)/g)) {
       const href = m[1];
       const at = `${path}:${i + 1}`;
-      if (href.startsWith("/")) problems.push(`${at}  site-absolute link "${href}" — GitHub cannot resolve it; use a relative path or a full https://life.oncra.org URL`);
+      if (href.startsWith("/")) problems.push(`${at}  site-absolute link "${href}" — GitHub cannot resolve it; use a relative path or a full https://lifeoracle.org URL`);
       else if (!/^(https?:|mailto:|#)/.test(href)) {
         const target = resolve(dirname(path), href.split("#")[0]);
         if (!existsSync(target)) problems.push(`${at}  relative link "${href}" points at nothing`);

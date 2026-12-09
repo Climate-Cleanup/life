@@ -40,7 +40,7 @@ A BirdNET score is not a probability, and the same score means a different thing
 
 ### A first run on open labels
 
-TABMON published 3,000 clips checked by experts, 1,000 each from France, Norway and Spain, with BirdNET's score for each (Zenodo, CC BY 4.0). We fitted Wood and Kahl's curve to every species with at least 25 labels (unsure labels left out; a genus-only answer counted as unsure). The script is [`scripts/calibration/wood-kahl.py`](https://github.com/oncra/life/blob/main/scripts/calibration/wood-kahl.py).
+TABMON published 3,000 clips checked by experts, 1,000 each from France, Norway and Spain, with BirdNET's score for each (Zenodo, CC BY 4.0). We fitted Wood and Kahl's curve to every species with at least 25 labels (unsure labels left out; a genus-only answer counted as unsure). The script is [`scripts/calibration/wood-kahl.py`](https://github.com/Climate-Cleanup/life/blob/main/scripts/calibration/wood-kahl.py).
 
 | Species | Country | Clips | Right | Score for 0.95 | 95% interval |
 | --- | --- | --- | --- | --- | --- |

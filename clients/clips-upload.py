@@ -36,7 +36,7 @@ Steps:
 5. clip by clip to POST /api/v1/clips with the node's own token, read from the node over ssh and kept in memory only,
    then bands.csv to /api/v1/clips/bands. A batch whose every clip went is moved to done/.
 
-env: LIFE_NODE_SSH (life@192.168.2.114), LIFE_API (https://life.oncra.org/api/v1),
+env: LIFE_NODE_SSH (life@192.168.2.114), LIFE_API (https://lifeoracle.org/api/v1),
      LIFE_CLIPS_HOME (~/Library/Application Support/life-clips), FFMPEG (ffmpeg, then /opt/homebrew/bin/ffmpeg),
      LIFE_TOKEN and LIFE_DEVICE: an admin or steward key and the node's device id, to send while the node is off; pass
      the key in from where it is kept for this one run, never into a file
@@ -60,7 +60,7 @@ import wave
 from pathlib import Path
 
 NODE = os.environ.get("LIFE_NODE_SSH", "life@192.168.2.114")
-API = os.environ.get("LIFE_API", "https://life.oncra.org/api/v1").rstrip("/")
+API = os.environ.get("LIFE_API", "https://lifeoracle.org/api/v1").rstrip("/")
 HOME = Path(os.environ.get("LIFE_CLIPS_HOME") or Path.home() / "Library/Application Support/life-clips")
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", NODE]
 OUT = "/tmp/life-clips-out"

@@ -6,7 +6,7 @@ order: 11
 
 # Data delivery protocols
 
-All deliveries are HTTPS JSON to `https://life.oncra.org/api/v1/ingest/...` with the **device token** (`lo_dev_…`) as `Authorization: Bearer`. Times are ISO 8601 with time zone. Nothing is ever deleted by a delivery; duplicates are your responsibility (send each detection once). Raw audio is never uploaded.
+All deliveries are HTTPS JSON to `https://lifeoracle.org/api/v1/ingest/...` with the **device token** (`lo_dev_…`) as `Authorization: Bearer`. Times are ISO 8601 with time zone. Nothing is ever deleted by a delivery; duplicates are your responsibility (send each detection once). Raw audio is never uploaded.
 
 ## Sound: detections and indices
 
@@ -40,7 +40,7 @@ Copy `clients/birdnet-pi-push.py` from the repository to the Pi, put the device 
 
 ```bash
 sudo apt install -y python3-requests
-curl -fsSL https://raw.githubusercontent.com/oncra/life/main/clients/birdnet-pi-push.py -o /usr/local/bin/life-push
+curl -fsSL https://raw.githubusercontent.com/Climate-Cleanup/life/main/clients/birdnet-pi-push.py -o /usr/local/bin/life-push
 chmod +x /usr/local/bin/life-push
 echo 'LIFE_DEVICE_TOKEN=lo_dev_…' | sudo tee /etc/life-oracle.env
 ( crontab -l; echo '*/10 * * * * . /etc/life-oracle.env && /usr/local/bin/life-push' ) | crontab -
@@ -62,7 +62,7 @@ The push script reads BirdNET's CSV output, derives the timestamp of each detect
 Register the device with model `BirdWeather PUC` and the station id as `serial` (the number in your BirdWeather station URL). The oracle polls BirdWeather's public API every hour and stores new detections on the device; nothing runs on the farm. Built.
 
 ```bash
-curl -X POST https://life.oncra.org/api/v1/places/<slug>/devices \
+curl -X POST https://lifeoracle.org/api/v1/places/<slug>/devices \
   -H "Authorization: Bearer lo_key_…" -H "content-type: application/json" \
   -d '{"kind":"SOUND","model":"BirdWeather PUC","serial":"6435","lat":52.16,"lon":4.40,"heightM":1.8}'
 ```
@@ -84,7 +84,7 @@ This is what a node posts: `life-soil-agent.py` reads the wired probes over Modb
 
 In your The Things Stack application: Integrations → Webhooks → Add webhook → Custom:
 
-- Base URL: `https://life.oncra.org/api/v1/ingest/ttn`
+- Base URL: `https://lifeoracle.org/api/v1/ingest/ttn`
 - Additional header: `Authorization` = `Bearer lo_dev_…` for a **one-device application**, or `Bearer lo_key_…` (your steward key) for an application with many devices. In the second case every device must be registered on the place with its **DevEUI**; uplinks are matched on `end_device_ids.dev_eui`.
 - Enable only "Uplink message".
 

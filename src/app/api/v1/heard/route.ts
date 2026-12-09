@@ -4,7 +4,7 @@ import { findPlace } from "@/lib/places";
 import { heard, nodeStates } from "@/lib/node";
 export const dynamic = "force-dynamic";
 
-const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://life.oncra.org").replace(/\/$/, "");
+const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://lifeoracle.org").replace(/\/$/, "");
 // Open data: any site may show what the nodes hear (climatecleanup.org does, on its home page).
 const HEADERS = { "access-control-allow-origin": "*", "cache-control": "public, max-age=60" };
 const num = (s: string | null) => (s !== null && s.trim() !== "" && Number.isFinite(Number(s)) ? Number(s) : null);

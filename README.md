@@ -4,7 +4,7 @@
 
 An open standard and open software for measuring whether life is thriving in a place, from three cheap streams: satellite, a sound recorder and a soil probe. Seven readings (productivity, diversity, structure, renewal, cycling, resilience, autonomy), one verdict (the weakest of the seven), no scheduled sampling. Built so that stewards, funders, verifiers and software agents can all check the same truth.
 
-Reference instance: **https://life.oncra.org**
+Reference instance: **https://lifeoracle.org**
 
 **Why.** Money, policy and software agents optimise against what they can measure, and what they can measure about life is almost nothing, so they optimise proxies and get the proxy without the thing. This gives a place a cheap, fast, hard-to-fool way to say whether life there is thriving.
 
@@ -15,12 +15,12 @@ Reference instance: **https://life.oncra.org**
 - [Specification](content/spec.md): the rules, with status (built / specified / open).
 - [Hardware guide](content/hardware.md): what to buy, prices checked 2026-09-12.
 - [Steward guide](content/guide-steward.md), [sound install](content/install-sound.md), [soil install](content/install-soil.md), [data protocols](content/data-protocols.md), [roles](content/roles.md), [API](content/api.md).
-- [Backlog](https://life.oncra.org/backlog): ideas we come across while building, on a kanban. Everyone can read it; changing it takes the board password or a sign-in.
+- [Backlog](https://lifeoracle.org/backlog): ideas we come across while building, on a kanban. Everyone can read it; changing it takes the board password or a sign-in.
 
 ## Run your own
 
 ```bash
-git clone https://github.com/oncra/life.git /opt/life && cd /opt/life
+git clone https://github.com/Climate-Cleanup/life.git /opt/life && cd /opt/life
 cp deploy/env.example .env    # POSTGRES_PASSWORD, ADMIN_API_KEY, SITE_HOST, SITE_URL
 docker compose up -d --build
 ```

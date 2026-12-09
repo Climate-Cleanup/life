@@ -13,17 +13,17 @@ A steward is whoever answers for a place: farmer, land manager, nature organisat
 During the pilot, keys are handed out by the operator of this instance: mail [sven@climatecleanup.org](mailto:sven@climatecleanup.org) with the name of your place and where it is. Or run your own instance (see [Contributing](contributing.md)): the admin key in your `.env` can create steward keys:
 
 ```bash
-curl -X POST https://life.oncra.org/api/v1/keys \
+curl -X POST https://lifeoracle.org/api/v1/keys \
   -H "Authorization: Bearer $ADMIN_API_KEY" -H "content-type: application/json" \
   -d '{"name":"Marieke, Polder X","role":"STEWARD"}'
 ```
 
 ## Step 1: register the place (five minutes, satellite stream starts now)
 
-In the browser: [Register a place](https://life.oncra.org/places/new), click the boundary on the map, name it, paste your key. Or by API, with a GeoJSON polygon (WGS84, longitude first):
+In the browser: [Register a place](https://lifeoracle.org/places/new), click the boundary on the map, name it, paste your key. Or by API, with a GeoJSON polygon (WGS84, longitude first):
 
 ```bash
-curl -X POST https://life.oncra.org/api/v1/places \
+curl -X POST https://lifeoracle.org/api/v1/places \
   -H "Authorization: Bearer lo_key_…" -H "content-type: application/json" \
   -d '{
     "name": "Achterste weiland",
@@ -40,7 +40,7 @@ The answer contains the place, a **steward key scoped to this place** (shown onc
 The standard kit is one box on one post: [the kit](kit.md). It hears, reads the soil and posts both over its own 4G link, so nothing depends on the farm's network. A node is three devices on the place: one SOUND and two SOIL. Register all three first, because each returns a token that goes into the box before it ships. If you are not building a node, pick one of the alternative sets in the [hardware guide](hardware.md) instead; the registration below is the same either way.
 
 ```bash
-curl -X POST https://life.oncra.org/api/v1/places/<slug>/devices \
+curl -X POST https://lifeoracle.org/api/v1/places/<slug>/devices \
   -H "Authorization: Bearer lo_key_…" -H "content-type: application/json" \
   -d '{"kind":"SOUND","model":"Life node v1","lat":52.0518,"lon":5.0531,"heightM":1.8,"installedAt":"2026-09-20T09:00:00Z"}'
 ```
@@ -52,7 +52,7 @@ Keep the `deviceToken` (`lo_dev_…`). Then install per the [sound installation 
 On a node the probes are wired into the same box, one at 10 cm and one at 30 cm, about 1.5 m south of the post on the 2 m leads they ship with. Register each depth as its own device:
 
 ```bash
-curl -X POST https://life.oncra.org/api/v1/places/<slug>/devices \
+curl -X POST https://lifeoracle.org/api/v1/places/<slug>/devices \
   -H "Authorization: Bearer lo_key_…" -H "content-type: application/json" \
   -d '{"kind":"SOIL","model":"DFRobot SEN0600","lat":52.0515,"lon":5.0525,"depthCm":10,"installedAt":"2026-09-20T10:00:00Z"}'
 ```

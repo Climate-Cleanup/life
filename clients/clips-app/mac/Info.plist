@@ -30,7 +30,7 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>Oncra, open source: github.com/oncra/life</string>
+	<string>Climate Cleanup Foundation, open source: github.com/Climate-Cleanup/life</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Life Clips takes the sound clips off a Life Node over the node's own WiFi.</string>
 </dict>

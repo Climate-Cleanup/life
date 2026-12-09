@@ -186,4 +186,4 @@ A scan of credit methodologies, scientific condition frameworks, Dutch farmland 
 
 ## Join
 
-Register a place. Put a recorder on a post. Sink a probe. Propose a change to a reading. All of it is at [github.com/oncra/life](https://github.com/oncra/life).
+Register a place. Put a recorder on a post. Sink a probe. Propose a change to a reading. All of it is at [github.com/Climate-Cleanup/life](https://github.com/Climate-Cleanup/life).

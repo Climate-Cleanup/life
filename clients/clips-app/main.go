@@ -23,7 +23,7 @@ import (
 // version is set when a release is built: -ldflags "-X main.version=clips-app-v1.0.0".
 var version = "dev"
 
-const defaultOracle = "https://life.oncra.org/api/v1"
+const defaultOracle = "https://lifeoracle.org/api/v1"
 
 // nodeAddrs are where a node's clip server answers on its own WiFi: its address on the network it hands out, and a
 // link-local one for a laptop that got no address from it.

@@ -23,7 +23,7 @@ function epsgOf(item: StacItem, asset?: { "proj:epsg"?: number; "proj:code"?: st
   return (asset?.["proj:epsg"] ?? item.properties["proj:epsg"]) as number;
 }
 
-const res = await fetch(`https://life.oncra.org/api/v1/places/${slug}`);
+const res = await fetch(`https://lifeoracle.org/api/v1/places/${slug}`);
 const { place } = (await res.json()) as { place: { geometry: PlaceGeometry; centroidLat: number; centroidLon: number; name: string } };
 const geom = place.geometry;
 

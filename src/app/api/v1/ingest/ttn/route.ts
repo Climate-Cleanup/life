@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * The Things Stack webhook receiver. Configure a webhook in your TTN application with
- *   base URL  https://life.oncra.org/api/v1/ingest/ttn
+ *   base URL  https://lifeoracle.org/api/v1/ingest/ttn
  *   header    Authorization: Bearer <device token>   (one webhook per device)
  * or, for one webhook per application, use a STEWARD/ADMIN key and register each device's DevEUI
  * on the place; the device is then matched by `end_device_ids.dev_eui`.

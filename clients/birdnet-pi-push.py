@@ -8,7 +8,7 @@ and advances the cursor. Run every 10 minutes from cron:
 
 Environment:
     LIFE_DEVICE_TOKEN   required, lo_dev_...
-    LIFE_API            default https://life.oncra.org/api/v1
+    LIFE_API            default https://lifeoracle.org/api/v1
     BIRDNET_DB          default ~/BirdNET-Pi/scripts/birds.db (BirdNET-Pi) or birdnet.db (BirdNET-Go)
     LIFE_MIN_CONFIDENCE default 0.5
     LIFE_MIN_CONFIDENCE_FLOOR optional: nothing under it goes out, whatever LIFE_MIN_CONFIDENCE says. The Life node
@@ -39,7 +39,7 @@ import fcntl, http.client, json, os, re, shlex, sqlite3, subprocess, sys, urllib
 from datetime import datetime, timezone
 from pathlib import Path
 
-API = os.environ.get("LIFE_API", "https://life.oncra.org/api/v1").rstrip("/")
+API = os.environ.get("LIFE_API", "https://lifeoracle.org/api/v1").rstrip("/")
 TOKEN = os.environ.get("LIFE_DEVICE_TOKEN")
 MINCONF = max(float(os.environ.get("LIFE_MIN_CONFIDENCE", "0.5")), float(os.environ.get("LIFE_MIN_CONFIDENCE_FLOOR") or 0))
 CURSOR = Path(os.environ.get("LIFE_CURSOR", str(Path.home() / ".life-oracle-cursor")))

@@ -6,7 +6,7 @@ order: 13
 
 # API v1
 
-Base URL `https://life.oncra.org/api/v1`. JSON in, JSON out. OpenAPI 3.1: [`/api/v1/openapi.json`](https://life.oncra.org/api/v1/openapi.json).
+Base URL `https://lifeoracle.org/api/v1`. JSON in, JSON out. OpenAPI 3.1: [`/api/v1/openapi.json`](https://lifeoracle.org/api/v1/openapi.json).
 
 ## Authentication
 
@@ -41,7 +41,7 @@ A node's data is public for every place, also a private one: its dashboard, its 
 Example:
 
 ```bash
-curl -s https://life.oncra.org/api/v1/places/horaholm-oncra-hor-l-001-hornhuizen | jq '.verdict, [.readings[] | {dimension, direction, confidence, maturity}]'
+curl -s https://lifeoracle.org/api/v1/places/horaholm-oncra-hor-l-001-hornhuizen | jq '.verdict, [.readings[] | {dimension, direction, confidence, maturity}]'
 ```
 
 ## Write

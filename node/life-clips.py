@@ -128,7 +128,7 @@ SECONDS = float(os.environ.get("LIFE_CLIPS_SECONDS") or 7)
 KEEP_DAYS = int(os.environ.get("LIFE_CLIPS_KEEP_DAYS") or 365)
 MIN_FREE_MB = int(os.environ.get("LIFE_CLIPS_MIN_FREE_MB") or 2000)   # BirdNET-Go and the readings' queue come first
 UPLOAD = os.environ.get("LIFE_CLIPS_UPLOAD", "1").strip() != "0"
-API = os.environ.get("LIFE_API", "https://life.oncra.org/api/v1").rstrip("/")
+API = os.environ.get("LIFE_API", "https://lifeoracle.org/api/v1").rstrip("/")
 TOKEN = os.environ.get("LIFE_DEVICE_TOKEN", "").strip()
 _ff = os.environ.get("FFMPEG")
 FFMPEG = (shutil.which("ffmpeg") if _ff is None else _ff) or None   # FFMPEG= (empty) means none

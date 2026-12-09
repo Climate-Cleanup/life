@@ -8,7 +8,7 @@ the oracle.
 ## Download
 
 The node's page in the Life Oracle has a download button for each kind of laptop, which always gives the newest
-version. The files are releases of [oncra/life](https://github.com/oncra/life/releases), under tags that start with
+version. The files are releases of [Climate-Cleanup/life](https://github.com/Climate-Cleanup/life/releases), under tags that start with
 `clips-app-v` (the release marked Latest is the node's image, not this app):
 
 | Laptop | File |

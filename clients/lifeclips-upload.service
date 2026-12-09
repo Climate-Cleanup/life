@@ -42,6 +42,6 @@ SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
 CapabilityBoundingSet=
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
-# the node over the tailnet, the oracle (life.oncra.org), and the local resolver
+# the node over the tailnet, the oracle (lifeoracle.org), and the local resolver
 IPAddressDeny=any
 IPAddressAllow=100.65.131.64 178.104.246.133 127.0.0.0/8 ::1

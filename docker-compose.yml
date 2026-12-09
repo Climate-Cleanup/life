@@ -31,7 +31,7 @@ services:
       CHECKIN_WEBHOOK_URL: ${CHECKIN_WEBHOOK_URL:-}
       CHECKIN_WEBHOOK_TOKEN: ${CHECKIN_WEBHOOK_TOKEN:-}
       BREVO_API_KEY: ${BREVO_API_KEY:-}
-      MAIL_FROM: ${MAIL_FROM:-life@oncra.org}
+      MAIL_FROM: ${MAIL_FROM:-life@lifeoracle.org}
       # comma-separated; people signed in with one of these addresses see every place's exact boundary
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
       # the password that lets a browser change /backlog (signed-in people and the admin key need none)

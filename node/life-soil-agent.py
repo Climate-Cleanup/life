@@ -4,7 +4,7 @@
 Config /etc/life-node.env:
     LIFE_DEVICE_TOKEN_SOIL_1=lo_dev_...      # token of the 10 cm probe device
     LIFE_DEVICE_TOKEN_SOIL_2=lo_dev_...      # token of the 30 cm probe device (optional)
-    LIFE_API=https://life.oncra.org/api/v1
+    LIFE_API=https://lifeoracle.org/api/v1
     RS485_PORT=/dev/ttyUSB0                  # USB-RS485 adapter
     PROBE_ADDRESSES=1,2                      # Modbus slave ids in the same order as the tokens
     PROBE_PROFILE=sen0600                    # sen0600 | generic-thc | seeed-mtec02 | smt100
@@ -28,7 +28,7 @@ try:
 except ImportError:
     sys.exit("pip install minimalmodbus pyserial")
 
-API = os.environ.get("LIFE_API", "https://life.oncra.org/api/v1").rstrip("/")
+API = os.environ.get("LIFE_API", "https://lifeoracle.org/api/v1").rstrip("/")
 PORT = os.environ.get("RS485_PORT", "/dev/ttyUSB0")
 ADDRS = [int(a) for a in os.environ.get("PROBE_ADDRESSES", "1").split(",") if a.strip()]
 PROFILE = os.environ.get("PROBE_PROFILE", "generic-thc")
