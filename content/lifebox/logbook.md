@@ -11,7 +11,7 @@ An entry is one of three kinds: a **learning** (something we now know), a **chan
 
 ### The Life Oracle moved to lifeoracle.org
 
-*Change.* The site, the build guide and the API now live at [lifeoracle.org](https://lifeoracle.org), and lifenodes.org lands on the build guide. The Life Oracle and the Life Node are developed under the Climate Cleanup Foundation, so the address, the sender of the sign-in mail (life@lifeoracle.org) and the code's home on GitHub (Climate-Cleanup/life) now say so. Nothing changes for a node that is already built: it keeps posting to life.oncra.org/api/v1, and that address keeps answering, because a redirect would drop what a node posts. Only a page opened in a browser moves on to the new address. A box made on the box page from today gets the new address, and older links, on paper or in a mail, still arrive. ([#203](https://github.com/Climate-Cleanup/life/pull/203))
+*Change.* The site, the build guide and the API now live at [lifeoracle.org](https://lifeoracle.org), and lifenodes.org lands on the build guide. The Life Oracle and the Life Node are developed under the Climate Cleanup Foundation, so the address, the sender of the sign-in mail (life@lifeoracle.org) and the code's home on GitHub (Climate-Cleanup/life) now say so. Nothing changes for a node that is already built: it keeps posting to life.oncra.org/api/v1, and that address keeps answering, because a redirect would drop what a node posts. Only a page opened in a browser moves on to the new address. A box made on the box page from today gets the new address, and older links, on paper or in a mail, still arrive. ([#204](https://github.com/Climate-Cleanup/life/pull/204))
 
 ## 3 December 2026
 
