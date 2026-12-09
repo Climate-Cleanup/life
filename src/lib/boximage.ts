@@ -52,7 +52,7 @@ export function checkWifi(ssid: string, psk: string): string | null {
 }
 
 function envFile(o: { hostname: string; password: string; lat: number; lon: number; tokens: [string, string, string]; ssid?: string; psk?: string }) {
-  const api = `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://life.oncra.org").replace(/\/$/, "")}/api/v1`;
+  const api = `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://lifeoracle.org").replace(/\/$/, "")}/api/v1`;
   const wifi = !!o.ssid;
   return [
     `# life-node.env, written by ${api.replace("/api/v1", "")}/box for ${o.hostname} on ${new Date().toISOString().slice(0, 10)}`,

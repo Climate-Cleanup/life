@@ -35,7 +35,7 @@ under a lock in /run/life-node, so the two never split a block between them.
 
 Environment:
     LIFE_DEVICE_TOKEN   the node's SOUND device token (the heartbeat is the node's, not a probe's)
-    LIFE_API            default https://life.oncra.org/api/v1
+    LIFE_API            default https://lifeoracle.org/api/v1
     MODEM_HOST          default 192.168.8.1; set empty to skip the modem
     LIFE_QUEUE          default /var/lib/life-node/queue.jsonl (unsent soil rows)
     WITTYPI_BUS         default 1; set empty to skip the Witty Pi
@@ -63,7 +63,7 @@ import fcntl, glob, json, os, subprocess, sys, time, urllib.request, xml.etree.E
 from datetime import datetime, timezone
 from pathlib import Path
 
-API = os.environ.get("LIFE_API", "https://life.oncra.org/api/v1").rstrip("/")
+API = os.environ.get("LIFE_API", "https://lifeoracle.org/api/v1").rstrip("/")
 TOKEN = os.environ.get("LIFE_DEVICE_TOKEN")
 MODEM = os.environ.get("MODEM_HOST", "192.168.8.1").strip()
 QUEUE = Path(os.environ.get("LIFE_QUEUE", "/var/lib/life-node/queue.jsonl"))

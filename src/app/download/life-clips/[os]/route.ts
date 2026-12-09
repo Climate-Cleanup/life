@@ -6,7 +6,7 @@
 
 export const dynamic = "force-dynamic";
 
-const REPO = "oncra/life";
+const REPO = "Climate-Cleanup/life";
 const PAGE = `https://github.com/${REPO}/releases?q=clips-app&expanded=true`;
 const WANT: Record<string, string[]> = {
   mac: ["Life-Clips-Mac.zip", "life-clips-mac-Apple-M1-or-later"],
@@ -23,7 +23,7 @@ let cache: { at: number; releases: Release[] } | null = null;
 async function releases(): Promise<Release[]> {
   if (cache && Date.now() - cache.at < 10 * 60_000) return cache.releases;
   const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`, {
-    headers: { accept: "application/vnd.github+json", "user-agent": "life.oncra.org" }, cache: "no-store", signal: AbortSignal.timeout(8_000),
+    headers: { accept: "application/vnd.github+json", "user-agent": "lifeoracle.org" }, cache: "no-store", signal: AbortSignal.timeout(8_000),
   });
   if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
   const all = (await r.json()) as Release[];

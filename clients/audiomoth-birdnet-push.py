@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 ap = argparse.ArgumentParser()
 ap.add_argument("folder", nargs="?", help="BirdNET-Analyzer output folder with *.BirdNET.results.csv files")
 ap.add_argument("--token", required=True)
-ap.add_argument("--api", default="https://life.oncra.org/api/v1")
+ap.add_argument("--api", default="https://lifeoracle.org/api/v1")
 ap.add_argument("--file-tz", default="UTC")
 ap.add_argument("--tz", default="UTC")
 ap.add_argument("--min-conf", type=float, default=0.5)

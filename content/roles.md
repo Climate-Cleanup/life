@@ -30,7 +30,7 @@ Proposes changes to the seven readings, the season rules, the confidence model, 
 
 ## Operator
 
-Runs an instance: this one at life.oncra.org, or a national, bioregional or organisational fork. Holds the admin key, issues steward and verifier keys, keeps the worker running, publishes the drift ledger. An operator cannot change a verdict by hand; there is no endpoint for it.
+Runs an instance: this one at lifeoracle.org, or a national, bioregional or organisational fork. Holds the admin key, issues steward and verifier keys, keeps the worker running, publishes the drift ledger. An operator cannot change a verdict by hand; there is no endpoint for it.
 
 ## Software agent
 
@@ -42,4 +42,4 @@ Has no key and the final word.
 
 ## Governance (specified)
 
-Method versions are released by an open methodology group with a published change log; any operator may fork. The reference instance publishes the drift ledger. No single organisation, including Oncra, can change the method for everyone. Details in the [specification](spec.md), section 6 and 11.
+Method versions are released by an open methodology group with a published change log; any operator may fork. The reference instance publishes the drift ledger. No single organisation, including the Climate Cleanup Foundation, can change the method for everyone. Details in the [specification](spec.md), section 6 and 11.

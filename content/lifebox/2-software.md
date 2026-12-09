@@ -6,7 +6,7 @@ order: 2
 
 ## Make your account
 
-Open [life.oncra.org/box](https://life.oncra.org/box) and type your email address. You get a mail with six digits; type them on the page. That is your account. There is no password to remember: next time you get a new code.
+Open [lifeoracle.org/box](https://lifeoracle.org/box) and type your email address. You get a mail with six digits; type them on the page. That is your account. There is no password to remember: next time you get a new code.
 
 > **Check.** The page says *Signed in as* with your address.
 

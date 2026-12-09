@@ -18,7 +18,7 @@ A small solar panel is the one thing a passer-by takes from a box in a field. Gl
 
 In the field there is no WiFi, and the box should listen on the network's schedule (from dawn and from sunset in summer, two hours from dawn in winter) instead of fifteen minutes an hour. Both are set by the software.
 
-1. On [your box page](https://life.oncra.org/box), choose **Another WiFi? Make new software for this box**, leave both WiFi fields **empty**, and press the button.
+1. On [your box page](https://lifeoracle.org/box), choose **Another WiFi? Make new software for this box**, leave both WiFi fields **empty**, and press the button.
 2. Download it and put it on the memory card as before.
 
 The box keeps its name and its history. The old card stops sending.
@@ -42,6 +42,6 @@ The box keeps its name and its history. The old card stops sending.
 ## Switch it on and tell the box where it is
 
 1. Put the card with the field software in, connect the battery, and tap the Witty Pi's button.
-2. Standing next to the box with your phone, open [your box page](https://life.oncra.org/box) and press **The box is here**. That puts it on the map and starts the satellite reading of the place around it. Your exact location stays hidden: the public sees a circle of about a kilometre.
+2. Standing next to the box with your phone, open [your box page](https://lifeoracle.org/box) and press **The box is here**. That puts it on the map and starts the satellite reading of the place around it. Your exact location stays hidden: the public sees a circle of about a kilometre.
 
 > **Check.** Within the hour, every light on your box page shows a fresh time. The morning after, **Microphone** shows the birds of the dawn chorus.

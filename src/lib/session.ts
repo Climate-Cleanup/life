@@ -22,7 +22,7 @@ export async function sendLoginCode(email: string): Promise<{ ok: true } | { ok:
   await sendMail({
     to: email,
     subject: `${code} is your Life Node code`,
-    text: `Your code: ${code}\n\nType it on the page where you asked for it. It works for ${CODE_MINUTES} minutes.\n\nIf you did not ask for this, you can ignore this mail.\n\nLife Oracle, ${process.env.NEXT_PUBLIC_SITE_URL ?? "https://life.oncra.org"}`,
+    text: `Your code: ${code}\n\nType it on the page where you asked for it. It works for ${CODE_MINUTES} minutes.\n\nIf you did not ask for this, you can ignore this mail.\n\nLife Oracle, ${process.env.NEXT_PUBLIC_SITE_URL ?? "https://lifeoracle.org"}`,
   });
   return { ok: true };
 }

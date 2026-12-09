@@ -325,7 +325,7 @@ export default function DemoBoard({ initial, src, canRun, lang: firstLang }: { i
           </aside>
         </main>
         <footer className="mt-6 text-[11px] text-[#6f8573] flex flex-wrap justify-between gap-2">
-          <span>life.oncra.org · {t.by}</span>
+          <span>lifeoracle.org · {t.by}</span>
           <span>BirdNET · Raspberry Pi · {lang === "nl" ? "zonne-energie en 4G" : "solar power and 4G"}</span>
         </footer>
       </div>

@@ -13,7 +13,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "./db";
 import { NOT_SPECIES, SPECIES_RE } from "./species-name";
 
-const UA = "LifeOracle/0.1 (https://life.oncra.org; life@oncra.org)";
+const UA = "LifeOracle/0.1 (https://lifeoracle.org; life@lifeoracle.org)";
 const MODEL_URL = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net.onnx";
 const MODEL_SHA256 = "8d10d2f3bb75ae3b6d527c77944fc5e7dcd94b29809d47a739a7a728a912b491";
 /** U²-Net takes a 320 by 320 picture */

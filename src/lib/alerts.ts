@@ -136,7 +136,7 @@ export async function openAlert(deviceId: string, kind: AlertKind, detail: Recor
   if (open.some((a) => srcOf(a.detail) === srcOf(detail))) return null;
   const alert = await prisma.alert.create({ data: { deviceId, kind, detail: detail as object } });
   const d = await placeOf(deviceId);
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://life.oncra.org";
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lifeoracle.org";
   const where = `${d.place.name} (${d.model})`;
   if (kind === "MOVED") await notify(`Life node moved: ${d.place.name}`, `${where} is on another cell than it was installed in. Check the box.`, `${site}/places/${d.place.slug}/node`, `life-moved-${deviceId}`);
   else if (kind === "TAMPER") await notify(`Life node tamper: ${d.place.name}`, `${where}: ${detail.loop && detail.loop !== "unknown" ? `${String(detail.loop)} opened` : "an alarm contact opened"}, ${detail.cellChanged ? "cell changed" : "cell unchanged"}${detail.maintenance ? ", inside a maintenance window" : ", no maintenance window"}.`, `${site}/places/${d.place.slug}/node`, `life-tamper-${deviceId}`);
@@ -220,7 +220,7 @@ export async function recordHeartbeat(deviceId: string, hb: HeartbeatIn) {
   const clipsReceived = typeof handed === "string" && handed ? await batchesReceived(deviceId, handed) : [];
   if (process.env.CHECKIN_WEBHOOK_URL) {
     const d = await placeOf(deviceId);
-    const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://life.oncra.org";
+    const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lifeoracle.org";
     // the node dashboard, not the place page: it is public also for a private place, so the link opens for
     // whoever reads the line, signed in or not (a private place page answers 404 to a reader without a session)
     await line(`Life node: ${d.place.name}`, checkinText(hb), `${site}/places/${d.place.slug}/node`, `life-checkin-${deviceId}-${ts.getTime()}`, "close");

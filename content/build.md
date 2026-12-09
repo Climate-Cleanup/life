@@ -6,7 +6,7 @@ order: 4
 
 # Build plan: assembling node 1
 
-> **Building one?** The step-by-step plan, in plain language with instructions for an AI agent at every step, is at **[life.oncra.org/node](https://life.oncra.org/node)**.
+> **Building one?** The step-by-step plan, in plain language with instructions for an AI agent at every step, is at **[lifeoracle.org/node](https://lifeoracle.org/node)**.
 
 The [kit](kit.md) is designed and ordered. Nothing has been built and nothing has been measured. This page is the order of work, written so that someone who is not us can follow it, because that is the point of publishing it.
 
@@ -23,7 +23,7 @@ Five stages. Each ends in a gate that is a number or a verified fact, not a judg
 | 4. The post | a node in a field | `lastSeenAt` moves, and a dawn chorus arrives the next morning |
 | 5. Soak | confidence | fourteen days with no intervention |
 
-Fill in [`kit/bench-log.csv`](https://github.com/oncra/life/blob/main/kit/bench-log.csv) as you go. It carries the modelled value for every number next to an empty column for the measured one. A modelled number with nothing beside it is the thing this whole exercise exists to remove.
+Fill in [`kit/bench-log.csv`](https://github.com/Climate-Cleanup/life/blob/main/kit/bench-log.csv) as you go. It carries the modelled value for every number next to an empty column for the measured one. A modelled number with nothing beside it is the thing this whole exercise exists to remove.
 
 ## Stage 0. Before the parcels
 
@@ -32,7 +32,7 @@ None of this needs hardware, so none of it is an excuse to wait.
 **0.1 Register a bench place and mint three device tokens.** Use a throwaway place so that field data starts clean later. A place is a GeoJSON polygon; a 20 m square round the desk is enough.
 
 ```bash
-curl -s -XPOST https://life.oncra.org/api/v1/places -H "authorization: Bearer $LIFE_ADMIN_KEY" \
+curl -s -XPOST https://lifeoracle.org/api/v1/places -H "authorization: Bearer $LIFE_ADMIN_KEY" \
   -H 'content-type: application/json' \
   -d '{"name":"Bench, Tolhuisweg","public":false,"country":"NL","landUse":"bench",
        "geometry":{"type":"Polygon","coordinates":[[[4.9012,52.3836],[4.9016,52.3836],[4.9016,52.3839],[4.9012,52.3839],[4.9012,52.3836]]]}}'
@@ -40,7 +40,7 @@ curl -s -XPOST https://life.oncra.org/api/v1/places -H "authorization: Bearer $L
 for d in '{"kind":"SOUND","model":"Life node v1, BirdNET-Go on Raspberry Pi 4, INMP441","heightM":0.5}' \
          '{"kind":"SOIL","model":"DFRobot SEN0600","depthCm":10}' \
          '{"kind":"SOIL","model":"DFRobot SEN0600","depthCm":30}'; do
-  curl -s -XPOST https://life.oncra.org/api/v1/places/bench-tolhuisweg/devices \
+  curl -s -XPOST https://lifeoracle.org/api/v1/places/bench-tolhuisweg/devices \
     -H "authorization: Bearer $LIFE_ADMIN_KEY" -H 'content-type: application/json' -d "$d"
 done
 ```
@@ -50,10 +50,10 @@ Each call returns a `deviceToken` (`lo_dev_...`) **once**. Write all three into 
 **0.2 Prove the chain with synthetic rows.** Post one soil row and one detection by hand, then read them back. This separates "the server works" from "the node works", which otherwise get debugged as one problem at two in the morning.
 
 ```bash
-curl -s -XPOST https://life.oncra.org/api/v1/ingest/soil -H "authorization: Bearer $TOK_SOIL_1" \
+curl -s -XPOST https://lifeoracle.org/api/v1/ingest/soil -H "authorization: Bearer $TOK_SOIL_1" \
   -H 'content-type: application/json' \
   -d '{"readings":[{"ts":"2026-09-19T12:00:00Z","vwc":24.1,"tempC":15.3}]}'
-curl -s https://life.oncra.org/api/v1/places/bench-tolhuisweg/devices | jq '.items[] | {kind, depthCm, lastSeenAt}'
+curl -s https://lifeoracle.org/api/v1/places/bench-tolhuisweg/devices | jq '.items[] | {kind, depthCm, lastSeenAt}'
 ```
 
 Gate: `lastSeenAt` is populated on the device you posted as, and only that one.
@@ -86,7 +86,7 @@ life-soil-agent --scan                      # confirm, then connect both
 
 `--scan` prints the raw registers as well as the decoded values. That is deliberate: the `sen0600` profile was written from a datasheet and has never seen a probe, so the raw words are the evidence that the register map is right. Moisture should read a plausible percentage and temperature a plausible room temperature. Air is near zero, a glass of water is near saturation, and a hand around the prongs moves the temperature within a minute. If the decoded values are nonsense but the raw words are stable, the map is wrong and not the probe.
 
-Both probes share one USB-to-RS485 adapter, because RS485 is a bus, and the order is what makes that work. Pi off for every wiring change. **Step 1**, one probe alone, one wire per terminal: brown to + and black to − of the USB screw terminal (marked S, +, D−, D+, −; on some, VCC and GND), yellow to A+ and blue to B− of the adapter; the adapter's GND and the terminal's S, D− and D+ stay empty. S is the cable shield: a probe wired to it gets no power and nothing answers, at any baud rate. Write address 2, power-cycle the probe if the scan still shows 1, and tape the lead "30 cm, address 2". **Step 2**, the second probe joins the first on the same four terminals, same colour with same colour, each pair crimped into one ferrule a size up. Swapped yellow and blue break nothing, but nothing answers. No termination resistor is needed on 2 m leads at 9600 baud. Address 1 (untaped) is the 10 cm probe, address 2 the 30 cm one, matching `SOIL_1` and `SOIL_2` in `life-node.env`. The diagram and the numbered steps are in the [build guide](https://life.oncra.org/node#desk).
+Both probes share one USB-to-RS485 adapter, because RS485 is a bus, and the order is what makes that work. Pi off for every wiring change. **Step 1**, one probe alone, one wire per terminal: brown to + and black to − of the USB screw terminal (marked S, +, D−, D+, −; on some, VCC and GND), yellow to A+ and blue to B− of the adapter; the adapter's GND and the terminal's S, D− and D+ stay empty. S is the cable shield: a probe wired to it gets no power and nothing answers, at any baud rate. Write address 2, power-cycle the probe if the scan still shows 1, and tape the lead "30 cm, address 2". **Step 2**, the second probe joins the first on the same four terminals, same colour with same colour, each pair crimped into one ferrule a size up. Swapped yellow and blue break nothing, but nothing answers. No termination resistor is needed on 2 m leads at 9600 baud. Address 1 (untaped) is the 10 cm probe, address 2 the 30 cm one, matching `SOIL_1` and `SOIL_2` in `life-node.env`. The diagram and the numbered steps are in the [build guide](https://lifeoracle.org/node#desk).
 
 ![Wiring diagram for the two soil probes: step 1 one probe, step 2 both on the same terminals](../public/img/build/s1-probe-wiring.svg)
 
