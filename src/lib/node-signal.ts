@@ -1,6 +1,6 @@
 // The part of the node dashboard that the browser needs too (the map draws the signals): no database here.
 
-/** The node posts every three hours (since 11 October 2026, oncra/life #73; node/life-sound.timer); a silence longer
+/** The node posts every three hours (since 11 October 2026, #73; node/life-sound.timer); a silence longer
  * than this is a missed post. */
 export const POST_EVERY_H = 3;
 
