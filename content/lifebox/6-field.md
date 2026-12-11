@@ -1,6 +1,6 @@
 ---
 title: "Into the ground"
-short: "The panel glued to its board, new software for the field, a post, the box at knee height, two probes a step and a half to the south."
+short: "The panel glued to its board, new software for the field, a post, the box at knee height, the soil probe a step and a half to the south."
 order: 6
 parts: [Post and mount, Security fasteners, Solar panel]
 ---
@@ -25,19 +25,19 @@ The box keeps its name and its history. The old card stops sending.
 
 ## Set the post
 
-![The finished box on a wooden post at a field edge, panel above the green box, two probe cables running to a small soil pit](../../public/img/build/s4-post.webp "Rendered impression. Post 80 cm deep, box at 50 cm, probes 1.5 m to the south.")
+![The finished box on a wooden post at a field edge, panel above the green box, a probe cable running to a small soil pit](../../public/img/build/s4-post.webp "Rendered impression (drawn with two probes, as node 1 has). Post 80 cm deep, box at 50 cm, the probe 1.5 m to the south.")
 
-1. Choose the spot with the farmer. The probes read the plants and the soil right above them, so the box goes in the part of the place it should speak for (the meadow, a tree row, the field), at a spot that looks like the rest of that part: not a corner, a gateway, a wet patch or a bare patch. Machines may drive past the post, and the farmer mows, grazes or sows over the probes as everywhere else. On ploughed land the box goes at the edge, and then it speaks for the edge. The four steps are in [the soil probe protocol](../install-soil.md). Mark the spot on the farmer's map.
+1. Choose the spot with the farmer. The probe reads the plants and the soil right above it, so the box goes in the part of the place it should speak for (the meadow, a tree row, the field), at a spot that looks like the rest of that part: not a corner, a gateway, a wet patch or a bare patch. Machines may drive past the post, and the farmer mows, grazes or sows over the probe as everywhere else. On ploughed land the box goes at the edge, and then it speaks for the edge. The four steps are in [the soil probe protocol](../install-soil.md). Mark the spot on the farmer's map.
 2. Drive the **2 m post** 80 cm into the ground.
 3. Fix the box on the post at knee height (about 50 cm), on the side that gets the least sun.
 4. Put the wedges either side of the post, the panel facing south and above the box so it shades it, and push the two **carriage bolts** through wedge, post and wedge. Tighten the shear nuts until their hex snaps off. A panel is a sail in a storm: straps loosen, bolts do not.
 
-## Put the probes in the soil
+## Put the probe in the soil
 
 1. Dig a small pit, a bit wider than a spade, **1.5 m south** of the post, where the panel's shadow never falls.
-2. Push the **10 cm** probe sideways into the untouched wall of the pit, at 10 cm deep. The **30 cm** probe (the taped one) the same way at 30 cm. Push, never hammer.
+2. Push the probe sideways into the untouched wall of the pit, with its prongs **20 cm** deep. Push, never hammer.
 3. Fill the pit with the soil in the order it came out, and press it firm. Air around the prongs reads dry for months.
-4. Lead both cables to the box, through their glands.
+4. Lead the cable to the box, through its gland.
 
 ## Switch it on and tell the box where it is
 

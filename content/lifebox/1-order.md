@@ -9,7 +9,7 @@ shopping: true
 
 The list below is everything for one box, grouped by shop so the parts arrive in as few parcels as possible. Each line links to the product. Prices were checked on the date in the list and include VAT. A few things come from a DIY shop: they are at the bottom.
 
-You can start the desk steps as soon as the **Raspberry Pi, the Witty Pi, the memory card, the microphone, the soil probes, the RS485 adapter and the 4G stick** are in. The battery, the panel, the box and the post can follow later.
+You can start the desk steps as soon as the **Raspberry Pi, the Witty Pi, the memory card, the microphone, the soil probe, the RS485 adapter and the 4G stick** are in. The battery, the panel, the box and the post can follow later.
 
 Two choices to make before you order:
 

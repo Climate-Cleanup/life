@@ -51,7 +51,7 @@ export function checkWifi(ssid: string, psk: string): string | null {
   return null;
 }
 
-function envFile(o: { hostname: string; password: string; lat: number; lon: number; tokens: [string, string, string]; ssid?: string; psk?: string }) {
+function envFile(o: { hostname: string; password: string; lat: number; lon: number; tokens: string[]; ssid?: string; psk?: string }) {
   const api = `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://lifeoracle.org").replace(/\/$/, "")}/api/v1`;
   const wifi = !!o.ssid;
   return [
@@ -62,10 +62,10 @@ function envFile(o: { hostname: string; password: string; lat: number; lon: numb
     `NODE_LON=${o.lon}`,
     `LIFE_API=${api}`,
     `LIFE_DEVICE_TOKEN=${o.tokens[0]}`,
-    `LIFE_DEVICE_TOKEN_SOIL_1=${o.tokens[1]}`,
-    `LIFE_DEVICE_TOKEN_SOIL_2=${o.tokens[2]}`,
+    // one soil probe per node from node 2 on, on its factory address 1; a box set up earlier keeps its two (1 and 2)
+    ...o.tokens.slice(1).map((t, i) => `LIFE_DEVICE_TOKEN_SOIL_${i + 1}=${t}`),
     `RS485_PORT=/dev/ttyUSB0`,
-    `PROBE_ADDRESSES=1,2`,
+    `PROBE_ADDRESSES=${o.tokens.slice(1).map((_, i) => i + 1).join(",")}`,
     `PROBE_PROFILE=sen0600`,
     // on the desk every reading is posted at once, so the box page shows it within minutes; in the field, hourly to spare the SIM
     `LIFE_POST_BATCH=${wifi ? 1 : 3}`,
@@ -96,10 +96,10 @@ async function newHostname(): Promise<string> {
 }
 
 /** The devices of one box. A place can carry more than one box (and devices registered by hand), so a box's own
- * three are the ones created with its hostname in the notes. Existing rows carry "Life Box", so the wording stays. */
+ * devices (two; three for a box set up before node 2) are the ones created with its hostname in the notes. Existing rows carry "Life Box", so the wording stays. */
 export const boxDeviceNote = (hostname: string) => `Life Box ${hostname}`;
 
-/** A new box with its three devices and the box row. Without `placeId` the box gets a private, unplaced place of its
+/** A new box with its two devices (the microphone and one soil probe at 20 cm) and the box row. Without `placeId` the box gets a private, unplaced place of its
  * own; with it, the box is set up for that existing place (the caller checks the person may). The image is built after. */
 export async function createBox(userId: string, name: string, placeId?: string) {
   const hostname = await newHostname();
@@ -115,8 +115,7 @@ export async function createBox(userId: string, name: string, placeId?: string) 
   }
   const devices = [
     { kind: "SOUND" as const, model: "Life node v1, BirdNET-Go on Raspberry Pi 4, INMP441", heightM: 0.5 },
-    { kind: "SOIL" as const, model: "DFRobot SEN0600", depthCm: 10 },
-    { kind: "SOIL" as const, model: "DFRobot SEN0600", depthCm: 30 },
+    { kind: "SOIL" as const, model: "DFRobot SEN0600", depthCm: 20 },
   ];
   // token hashes are placeholders until the image is built; buildImage mints the real tokens
   for (const d of devices) await prisma.device.create({ data: { ...d, placeId: place.id, tokenHash: hashKey(newKey("lo_dev")), notes: boxDeviceNote(hostname) } });
@@ -133,8 +132,10 @@ export async function buildImage(boxId: string, wifi: { ssid?: string; psk?: str
     const mine = box.place.devices.filter((d) => d.notes === boxDeviceNote(box.hostname));
     const sound = mine.find((d) => d.kind === "SOUND");
     const soil = mine.filter((d) => d.kind === "SOIL");
-    if (!sound || soil.length < 2) throw new Error("this box is missing its devices");
-    const tokens: [string, string, string] = [newKey("lo_dev"), newKey("lo_dev"), newKey("lo_dev")];
+    if (!sound || soil.length < 1) throw new Error("this box is missing its devices");
+    // the microphone first, then each soil probe in depth order (address 1, 2)
+    const withTokens = [sound, ...soil.slice(0, 2)].map((d) => ({ id: d.id, token: newKey("lo_dev") }));
+    const tokens = withTokens.map((d) => d.token);
     await mkdir(work, { recursive: true });
     await mkdir(path.join(DIR, "boxes"), { recursive: true });
     const img = path.join(work, "head.img"), env = path.join(work, "life-node.env"), xz = path.join(work, "head.img.xz");
@@ -146,11 +147,7 @@ export async function buildImage(boxId: string, wifi: { ssid?: string; psk?: str
     await run("mcopy", ["-o", "-i", `${img}@@${FAT_OFFSET}`, env, "::life-node.env"]);
     await run("xz", ["-T0", "-1", "-k", img]);
     // tokens go live only once the image that carries them exists
-    await prisma.$transaction([
-      prisma.device.update({ where: { id: sound.id }, data: { tokenHash: hashKey(tokens[0]) } }),
-      prisma.device.update({ where: { id: soil[0].id }, data: { tokenHash: hashKey(tokens[1]) } }),
-      prisma.device.update({ where: { id: soil[1].id }, data: { tokenHash: hashKey(tokens[2]) } }),
-    ]);
+    await prisma.$transaction(withTokens.map((d) => prisma.device.update({ where: { id: d.id }, data: { tokenHash: hashKey(d.token) } })));
     await rename(xz, boxHead(box.id));
     const bytes = (await stat(boxHead(box.id))).size + (await stat(golden("tail.xz"))).size;
     await prisma.box.update({ where: { id: box.id }, data: { imageStatus: "READY", imageError: null, imageVersion: version, imageBytes: BigInt(bytes), builtAt: new Date(), wifiSsid: wifi.ssid || null } });

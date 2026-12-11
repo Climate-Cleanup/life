@@ -43,7 +43,7 @@ const POINTS: { title: string; icon: ReactNode; body: ReactNode }[] = [
     icon: ICON.euro,
     body: (
       <>
-        About €797 in parts, the SIM for ten years included: about €80 a year, with no routine visits. Every part, shop and price is published, and the software and the build guide are open. Where the other listening boxes fit best, and what each costs with its visits counted: <Link className="underline" href="/docs/kit#how-it-compares">how it compares</Link>.
+        About €767 in parts, the SIM for ten years included: about €80 a year, with no routine visits. Every part, shop and price is published, and the software and the build guide are open. Where the other listening boxes fit best, and what each costs with its visits counted: <Link className="underline" href="/docs/kit#how-it-compares">how it compares</Link>.
       </>
     ),
   },

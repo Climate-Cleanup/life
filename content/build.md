@@ -8,6 +8,8 @@ order: 4
 
 > **Building one?** The step-by-step plan, in plain language with instructions for an AI agent at every step, is at **[lifeoracle.org/node](https://lifeoracle.org/node)**.
 
+> **One soil probe from node 2 on.** Node 1 was built with two probes, at 10 and 30 cm. From node 2 on a node has **one probe, at 20 cm**: for the farmer's question (is the soil drying out, and how fast) it follows the whole top 40 cm almost as well as two, and it saves a probe, the re-addressing step, a gland and a second hole in the pit wall. The steps below are written for one probe; where node 1 did it differently, the step says so.
+
 The [kit](kit.md) is designed and ordered. Nothing has been built and nothing has been measured. This page is the order of work, written so that someone who is not us can follow it, because that is the point of publishing it.
 
 Two definitions of done, in sequence: **a node on a bench with a meter on it**, then **a node on a post**. The first one is where the design is allowed to be wrong. The second one is where it is not.
@@ -17,7 +19,7 @@ Five stages. Each ends in a gate that is a number or a verified fact, not a judg
 | Stage | Produces | Gate |
 | :-- | :-- | :-- |
 | 0. Before the parcels | tokens, a golden image, the missing orders | a synthetic reading visible on a bench place |
-| 1. Bench electronics | probes, mic and modem working loose on a desk | one detection and two soil rows over LTE, and a measured draw |
+| 1. Bench electronics | probe, mic and modem working loose on a desk | one detection and a soil row over LTE, and a measured draw |
 | 2. Power chain | battery, MPPT, scheduler | three unattended boot-work-shutdown cycles, and Wh/day measured |
 | 3. The box | a sealed, painted, coated enclosure | a closed box completes a cycle, and no water after a hose test |
 | 4. The post | a node in a field | `lastSeenAt` moves, and a dawn chorus arrives the next morning |
@@ -29,7 +31,7 @@ Fill in [`kit/bench-log.csv`](https://github.com/Climate-Cleanup/life/blob/main/
 
 None of this needs hardware, so none of it is an excuse to wait.
 
-**0.1 Register a bench place and mint three device tokens.** Use a throwaway place so that field data starts clean later. A place is a GeoJSON polygon; a 20 m square round the desk is enough.
+**0.1 Register a bench place and mint two device tokens.** Use a throwaway place so that field data starts clean later. A place is a GeoJSON polygon; a 20 m square round the desk is enough.
 
 ```bash
 curl -s -XPOST https://lifeoracle.org/api/v1/places -H "authorization: Bearer $LIFE_ADMIN_KEY" \
@@ -38,14 +40,13 @@ curl -s -XPOST https://lifeoracle.org/api/v1/places -H "authorization: Bearer $L
        "geometry":{"type":"Polygon","coordinates":[[[4.9012,52.3836],[4.9016,52.3836],[4.9016,52.3839],[4.9012,52.3839],[4.9012,52.3836]]]}}'
 
 for d in '{"kind":"SOUND","model":"Life node v1, BirdNET-Go on Raspberry Pi 4, INMP441","heightM":0.5}' \
-         '{"kind":"SOIL","model":"DFRobot SEN0600","depthCm":10}' \
-         '{"kind":"SOIL","model":"DFRobot SEN0600","depthCm":30}'; do
+         '{"kind":"SOIL","model":"DFRobot SEN0600","depthCm":20}'; do
   curl -s -XPOST https://lifeoracle.org/api/v1/places/bench-tolhuisweg/devices \
     -H "authorization: Bearer $LIFE_ADMIN_KEY" -H 'content-type: application/json' -d "$d"
 done
 ```
 
-Each call returns a `deviceToken` (`lo_dev_...`) **once**. Write all three into a password manager before closing the terminal. They become `LIFE_DEVICE_TOKEN`, `LIFE_DEVICE_TOKEN_SOIL_1` and `LIFE_DEVICE_TOKEN_SOIL_2` in `/etc/life-node.env`.
+Each call returns a `deviceToken` (`lo_dev_...`) **once**. Write both into a password manager before closing the terminal. They become `LIFE_DEVICE_TOKEN` and `LIFE_DEVICE_TOKEN_SOIL_1` in `/etc/life-node.env`, with `PROBE_ADDRESSES=1`. (Node 1 minted a third, for its 30 cm probe, as `LIFE_DEVICE_TOKEN_SOIL_2` with `PROBE_ADDRESSES=1,2`.) A box made on [the box page](https://lifeoracle.org/box) gets both tokens written into its software by itself.
 
 **0.2 Prove the chain with synthetic rows.** Post one soil row and one detection by hand, then read them back. This separates "the server works" from "the node works", which otherwise get debugged as one problem at two in the morning.
 
@@ -64,7 +65,7 @@ Gate: `lastSeenAt` is populated on the device you posted as, and only that one.
 
 1. **Audio clip saving off.** `build.sh` runs BirdNET-Go once to write its default config, then sets `realtime.audio.export.enabled: false`. At every boot `life-clips setup` switches it on for the clip sample only (and keeps it off with `LIFE_KEEP_CLIPS=0`); `life-clips sample` deletes every clip that is not in the sample. Detections leave the node, sound does not. It is a promise to the landowner and it is what keeps a 500 MB SIM alive for ten years.
 2. **All node state on a writable partition.** Root is a read-only tmpfs overlay from the first boot, which is what protects the card from power cuts; a third partition, `/data`, grows to fill the card at the first boot and carries BirdNET-Go's database and config, the soil queue, the push cursor, the Witty Pi schedule, the journal, the SSH host keys and the network connections. Nothing the node must remember lives on root.
-3. **Per-node settings ride in on the boot partition.** `life-node.env` (three tokens, hostname, coordinates, `SCHEDULE=bench` and a WiFi for the desk) is copied onto the FAT partition from any laptop after flashing; the first boot moves it to `/data` and off the boot partition. The 4G APN is set once in the modem's own web UI at `http://192.168.8.1`.
+3. **Per-node settings ride in on the boot partition.** `life-node.env` (two tokens, three on node 1; hostname, coordinates, `SCHEDULE=bench` and a WiFi for the desk) is copied onto the FAT partition from any laptop after flashing; the first boot moves it to `/data` and off the boot partition. The 4G APN is set once in the modem's own web UI at `http://192.168.8.1`.
 
 Gate: the card boots, `systemctl list-timers` shows `life-soil.timer` and `life-sound.timer`, and a reboot does not lose a file written to the state partition.
 
@@ -76,31 +77,29 @@ Everything loose on a desk, powered from a USB supply through the inline meter. 
 
 **1.2 Measure the Pi alone.** This is the most important half hour of the build, because every energy number on the kit page rests on the phrase "about 5 W while awake" and nobody has measured it. Record: idle at the prompt, boot peak, and steady state with BirdNET-Go running. If the awake figure comes in above about 6.5 W, the summer margin is gone and either the schedule or the panel changes, so record it before buying anything else.
 
-**1.3 Re-address the probes.** Both leave the factory on Modbus address 1, so on one bus they collide and neither answers. With **one** probe connected:
+**1.3 Check the probe.** The probe leaves the factory on Modbus address 1, which is the address the node reads, so a single probe needs no re-addressing. Wire it with the Pi off, one wire per terminal: brown to + and black to − of the USB screw terminal (marked S, +, D−, D+, −; on some, VCC and GND), yellow to A+ and blue to B− of the RS485 adapter; the adapter's GND and the terminal's S, D− and D+ stay empty. S is the cable shield: a probe wired to it gets no power and nothing answers, at any baud rate. Swapped yellow and blue break nothing, but nothing answers. No termination resistor is needed on a 2 m lead at 9600 baud. Then:
 
 ```bash
 life-soil-agent --scan                      # who answers, and with what
-life-soil-agent --set-address 2 --addr 1    # write register 0x07D0
-life-soil-agent --scan                      # confirm, then connect both
 ```
 
-`--scan` prints the raw registers as well as the decoded values. That is deliberate: the `sen0600` profile was written from a datasheet and has never seen a probe, so the raw words are the evidence that the register map is right. Moisture should read a plausible percentage and temperature a plausible room temperature. Air is near zero, a glass of water is near saturation, and a hand around the prongs moves the temperature within a minute. If the decoded values are nonsense but the raw words are stable, the map is wrong and not the probe.
+`--scan` prints the raw registers as well as the decoded values. That is deliberate: the `sen0600` profile was written from a datasheet, so the raw words are the evidence that the register map is right. Moisture should read a plausible percentage and temperature a plausible room temperature. Air is near zero, a glass of water is near saturation, and a hand around the prongs moves the temperature within a minute. If the decoded values are nonsense but the raw words are stable, the map is wrong and not the probe. The diagram and the numbered steps are in the [build guide](https://lifeoracle.org/node#desk).
 
-Both probes share one USB-to-RS485 adapter, because RS485 is a bus, and the order is what makes that work. Pi off for every wiring change. **Step 1**, one probe alone, one wire per terminal: brown to + and black to − of the USB screw terminal (marked S, +, D−, D+, −; on some, VCC and GND), yellow to A+ and blue to B− of the adapter; the adapter's GND and the terminal's S, D− and D+ stay empty. S is the cable shield: a probe wired to it gets no power and nothing answers, at any baud rate. Write address 2, power-cycle the probe if the scan still shows 1, and tape the lead "30 cm, address 2". **Step 2**, the second probe joins the first on the same four terminals, same colour with same colour, each pair crimped into one ferrule a size up. Swapped yellow and blue break nothing, but nothing answers. No termination resistor is needed on 2 m leads at 9600 baud. Address 1 (untaped) is the 10 cm probe, address 2 the 30 cm one, matching `SOIL_1` and `SOIL_2` in `life-node.env`. The diagram and the numbered steps are in the [build guide](https://lifeoracle.org/node#desk).
+![Wiring diagram for the soil probe: brown to + and black to − on the USB screw terminal, yellow to A+ and blue to B− on the RS485 adapter](../public/img/build/s1-probe-wiring-one.svg)
 
-![Wiring diagram for the two soil probes: step 1 one probe, step 2 both on the same terminals](../public/img/build/s1-probe-wiring.svg)
+*Node 1, with two probes.* Both leave the factory on address 1, so on one bus they collide and neither answers. With one probe alone on the bus, `life-soil-agent --set-address 2 --addr 1` writes register `0x07D0` (power-cycle the probe if the scan still shows 1) and the lead is taped "30 cm, address 2"; then the second probe joins on the same four terminals, same colour with same colour, each pair in one ferrule a size up. Address 1 is the 10 cm probe, address 2 the 30 cm one. The two-probe diagram is [here](../public/img/build/s1-probe-wiring.svg).
 
-**1.4 First real soil reading.** Both probes on the bus, addresses 1 and 2, `PROBE_PROFILE=sen0600`, tokens in place. Run the agent once by hand, then let the timer do it. Watch both devices' `lastSeenAt` move on the bench place.
+**1.4 First real soil reading.** The probe on the bus at address 1, `PROBE_PROFILE=sen0600`, the token in place. Run the agent once by hand, then let the timer do it. Watch the device's `lastSeenAt` move on the bench place.
 
 **1.5 Microphone.** Stacking header first so the I2S pins stay reachable once the Witty Pi is on. Wire the INMP441 to pins 18, 19 and 20 with a short lead, check the level with `arecord`, then let BirdNET-Go listen. Play a known bird call from a phone speaker: a confident detection of the right species is the gate. An empty room with a hissing microphone means a wiring or gain problem, not a quiet room.
 
 **1.6 Modem and SIM.** Stick in, APN in its web UI, then a full cycle over LTE with WiFi and ethernet disabled, which is the only way to be sure you are not testing the desk network. Record the bytes: the SIM budget assumes hourly batched posts, and the earlier arithmetic showed that at ten and twenty minute intervals the TLS handshakes alone would eat a ten-year SIM in three and a half years. Then `life-heartbeat --json` on the node: it must print the stick's PLMN and cell id, and after the next push the bench place shows a heartbeat time on the SOUND device. That first cell becomes the node's home; carry the bench to another cell and the oracle must raise *moved*.
 
-Gate for stage 1: both probes answer on their own addresses, one detection and two soil rows arrived at the bench place over LTE, and the awake draw is a number in the log.
+Gate for stage 1: the probe answers on address 1, one detection and a soil row arrived at the bench place over LTE, and the awake draw is a number in the log.
 
 ## Stage 2. The power chain
 
-**2.1 Assemble in this order**, battery last: MPPT to Witty Pi on the load output, Witty Pi to Pi through the GPIO header, probes on 5 V from the USB breakout so that they switch with the Pi, **then** the fused battery lead. The 15 A inline fuse goes within a hand's width of the battery post and is not optional. In VictronConnect, choose the Smart Lithium (LiFePO4) preset and set the max charge current to 5 A: the 10 Ah battery is rated for 6 A of continuous charge (Green Cell datasheet), the 20 Ah for 7 A, and the 75/10 can deliver 10 A once a 100 W panel is on it. The panel can stay on the windowsill for now; a 100 W panel indoors in September behaves like a 10 W panel outdoors, which is a fine way to test a charge controller.
+**2.1 Assemble in this order**, battery last: MPPT to Witty Pi on the load output, Witty Pi to Pi through the GPIO header, the probe on 5 V from the USB breakout so that it switches with the Pi, **then** the fused battery lead. The 15 A inline fuse goes within a hand's width of the battery post and is not optional. In VictronConnect, choose the Smart Lithium (LiFePO4) preset and set the max charge current to 5 A: the 10 Ah battery is rated for 6 A of continuous charge (Green Cell datasheet), the 20 Ah for 7 A, and the 75/10 can deliver 10 A once a 100 W panel is on it. The panel can stay on the windowsill for now; a 100 W panel indoors in September behaves like a 10 W panel outdoors, which is a fine way to test a charge controller.
 
 **2.2 Schedule.** Set the Witty Pi for a short cycle first, say awake fifteen minutes in every hour, so that a day of testing gives a dozen cycles instead of one. Confirm that `life-flush.service` actually runs before shutdown and that the queue is empty afterwards. Only then set the real seasonal schedule: about ten hours a day March to October, one hour a day November to February, at a fixed clock time so the winter sample does not wander around the daily cycle.
 
@@ -120,7 +119,7 @@ Gate: three unattended cycles completed, and a measured Wh/day in the log.
 
 **3.3 The microphone port.** A 5 mm hole, the ePTFE acoustic membrane over it on the inside, and the INMP441 gasketed **against** the wall. It is a bottom-port MEMS part: an air gap between the port and the wall turns into a resonant cavity and the detections get worse in a way that looks like a bad microphone. A small rigid hood over the outside with the foam inside it and the opening pointing down: a flush port in a flat wall turns wind into turbulence straight onto the membrane, and bare foam crumbles in a season of UV.
 
-**3.4 Glands.** Five M20: panel lead, two probe leads, one vented gland at the lowest point, one for the alarm's cable (3.7). Every gland points **down**. The panel's MC4 connectors get cut off, ferruled and taken straight into the MPPT, because the run is about 300 mm.
+**3.4 Glands.** Five M20: panel lead, probe lead, one vented gland at the lowest point, one for the alarm's cable (3.7), one spare that stays closed (node 1 used it for its second probe). Every gland points **down**. The panel's MC4 connectors get cut off, ferruled and taken straight into the MPPT, because the run is about 300 mm.
 
 **3.5 Conformal coat** the Pi, the RS485 adapter and the microphone board, and mask the microphone port and the connectors before spraying. Coating replaces silica gel, which works for one season and then nobody regenerates it.
 
@@ -140,11 +139,11 @@ Gate: a closed box completes a cycle, the signal strength is written down, the i
 
 **4.3 Mark it, and say what it is.** Engrave the node's name in the panel frame, the charge controller and the battery, and photograph their serial labels for the place's record: a marked panel is hard to sell, and a serial number is what a police report asks for. A small matt notice on the box door, readable only by someone standing at it, says what the node is (it listens for birds and bats and measures the soil), that it has no camera and keeps no voices, and that it is alarmed and reports where it is. Site it out of sight of roads, paths and parking places: a tramline's edge or the headland away from the road, and in sight of the farmyard where there is a choice.
 
-**4.4 Probes, 1.5 m south of the post**, on their own 2 m leads, which is why there is no extension cable, no junction box and no earth rod. South because the panel's shadow always falls north. Dig wider than 20 cm, insert the prongs **horizontally into the undisturbed side wall** at 10 cm and 30 cm, never hammer, backfill in layer order and firm to natural density. Air gaps read low for months. Then wait 24 to 48 hours before trusting a number.
+**4.4 The probe, 1.5 m south of the post**, on its own 2 m lead, which is why there is no extension cable, no junction box and no earth rod. South because the panel's shadow always falls north. Dig wider than 20 cm, insert the prongs **horizontally into the undisturbed side wall** at 20 cm (node 1: 10 and 30 cm), never hammer, backfill in layer order and firm to natural density. Air gaps read low for months. Then wait 24 to 48 hours before trusting a number.
 
-**4.5 Register the real place** and its three devices, swap the tokens in `/etc/life-node.env`, and watch the first upload arrive. Note the position to a metre and mark it, so that machinery misses the probes and a person can find them in five years.
+**4.5 Register the real place** and its two devices, swap the tokens in `/etc/life-node.env`, and watch the first upload arrive. Note the position to a metre and mark it, so that machinery misses the probe and a person can find it in five years.
 
-Gate: `lastSeenAt` moves within one interval on all three devices, and the next morning's dawn chorus shows up as detections.
+Gate: `lastSeenAt` moves within one interval on both devices, and the next morning's dawn chorus shows up as detections.
 
 ## Stage 5. Soak, fourteen days, hands off
 
@@ -157,7 +156,7 @@ Watch four things and resist the urge to touch anything: the lowest battery volt
 | the register map does not match the probe | fix the `sen0600` profile from the raw words, not from the datasheet |
 | the awake draw is far above 5 W | the schedule shortens or the panel grows, and the energy section is rewritten |
 | 4G through the painted wall is too weak | buy the CRC9 pigtail, SMA extension and whip that were dropped, and the box grows an external antenna |
-| the probes collide | one of them was never re-addressed; only ever set an address with a single probe on the bus |
+| the probe does not answer | brown sits in S instead of +, or yellow and blue are swapped; with two probes (node 1), one of them was never re-addressed |
 | the queue empties without arriving | `life-flush.service` is running after the network is already down, or the state is under the overlay |
 | the box holds water | the vented gland is not at the lowest point, or a gland points up |
 

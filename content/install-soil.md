@@ -15,7 +15,7 @@ The probes read the soil under the plants right above them, and the water loop r
 3. **Check it on the spot.** The plants there are the plants of the part, the same grass, crop or herb layer, with no bare patch, rut, old track or wet hollow. The soil in the pit looks like the soil around it, without rubble or a drain.
 4. **Agree how it is managed.** The farmer mows, grazes, sows and harvests over the probes as over the rest; only the post is in the way. A ring that is left alone grows its own plants, and the reading follows the ring: on the Twente network the water loop gives about 0.6 under permanent grass and about 0.4 under maize, so weeds round a post in a maize field would read more like grass than like maize.
 
-With a [node](kit.md) both probes sit at one spot, at **10 and 30 cm** (the water loop reads the top 40 cm as two layers), **1.5 m south of the post** on their own 2 m leads. South because the panel's shadow always falls north; along a tree row running east to west, east or west of the post will do when south leads out of the part. The disturbances of the post itself are all under a metre: a drip line reaches 0.3 to 0.5 m, the disturbed ground round a driven post 0.2 to 0.3 m. Register each probe as its own device with its `depthCm`.
+With a [node](kit.md) the probe sits at **20 cm**, **1.5 m south of the post** on its own 2 m lead. (Node 1 has two probes at one spot, at 10 and 30 cm, which the water loop reads as two layers of the top 40 cm; from node 2 on a node has one. The water loop's rule for a single probe at 20 cm is not in the method yet ([the soil's water loop](soil-water.md)), so until it is, such a node shows moisture and temperature and its Cycling reading stays UNKNOWN.) South because the panel's shadow always falls north; along a tree row running east to west, east or west of the post will do when south leads out of the part. The disturbances of the post itself are all under a metre: a drip line reaches 0.3 to 0.5 m, the disturbed ground round a driven post 0.2 to 0.3 m. Register the probe as a device with its `depthCm`.
 
 | Land | Where the node stands | What the reading speaks for |
 | --- | --- | --- |
@@ -37,12 +37,12 @@ Note the position to a metre (phone GPS), take a photo of the spot looking north
 
 ## Wiring into the node (standard)
 
-Each probe keeps its own factory lead and goes straight through its own gland into the box: 5 V and ground from a USB breakout on the Pi, so the probes are powered exactly when the Pi is, and the RS485 pair to the adapter. No extension cable, no junction box. Set each probe to its own Modbus address (10 cm and 30 cm) before it goes in the ground, because reaching it afterwards means digging.
+The probe keeps its own factory lead and goes straight through its own gland into the box: 5 V and ground from a USB breakout on the Pi, so the probe is powered exactly when the Pi is, and the RS485 pair to the adapter. No extension cable, no junction box. The probe stays on its factory Modbus address 1. With two probes (node 1), set each to its own address (1 for 10 cm, 2 for 30 cm) before they go in the ground, because reaching them afterwards means digging.
 
-1. Register both probes as their own devices on the place, each with its `depthCm`, and write the two device tokens into the node with `node/provision.sh`.
-2. Bench-test before you dig. `life-soil-agent --scan` walks the Modbus addresses and prints the raw registers next to the decoded values, which is how you catch a register map that does not match its datasheet, and `life-soil-agent --set-address 2 --addr 1` writes the new address, with only that probe on the bus. Both probes leave the factory on address 1 and will collide. The order of work is in the [build plan](build.md).
+1. Register the probe as a device on the place with its `depthCm`, and write its device token into the node with `node/provision.sh` (a box made on the box page has it written in already).
+2. Bench-test before you dig. `life-soil-agent --scan` walks the Modbus addresses and prints the raw registers next to the decoded values, which is how you catch a register map that does not match its datasheet, With two probes, `life-soil-agent --set-address 2 --addr 1` writes the new address, with only that probe on the bus: both leave the factory on address 1 and would collide. The order of work is in the [build plan](build.md).
 3. In the field, connect, then watch one reading arrive. The node posts every 20 minutes and buffers to disk when the modem is down, so a gap in coverage is a delay and not a loss.
-4. Note both depths and the position on the place. "Last seen" moves within one interval.
+4. Note the depth and the position on the place. "Last seen" moves within one interval.
 
 ## LoRaWAN join (stand-alone probes)
 
