@@ -27,7 +27,7 @@ The box is plastic, and sunlight makes plastic brittle in a few years. Paint it 
 
 ## Five cable glands, all pointing down
 
-Drill five holes in the **bottom** wall for the glands: one for the panel cable, two for the probe cables, one **vented** gland at the lowest point so the box can breathe, and one spare that stays closed. Tighten each gland around its cable until the cable cannot be pulled.
+Drill five holes in the **bottom** wall for the glands: one for the panel cable, one for the probe cable, one **vented** gland at the lowest point so the box can breathe, and two spares that stay closed (one is for the alarm's cable, if the box gets one). Tighten each gland around its cable until the cable cannot be pulled.
 
 ## Spray the boards
 

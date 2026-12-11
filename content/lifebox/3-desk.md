@@ -7,7 +7,7 @@ parts: [Computer, "Scheduler + DC/DC", Storage, Bench supply, Instrument, I2S he
 
 ## Lay out the parts
 
-Put everything for this part on the table and tick it off against the list at the end of this part. Look at each soil probe's cable: it should have four wires, **brown, black, yellow and blue**. A cable with other colours: stop here and ask before you connect it, because a wrong wire on the power can break the probe.
+Put everything for this part on the table and tick it off against the list at the end of this part. Look at the soil probe's cable: it should have four wires, **brown, black, yellow and blue**. A cable with other colours: stop here and ask before you connect it, because a wrong wire on the power can break the probe.
 
 ![All the parts for one box laid out on a table, seen from above: enclosure with glands, laptop, Raspberry Pi with Witty Pi, meter, microphones, jumper wires, standoffs, ferrules, 4G stick, RS485 adapter, USB screw terminals, crimping pliers, two soil probes, charge controller, battery](../../public/img/build/2026-10-01-parts-laid-out.webp "Node 1, 1 October 2026: everything on the table before the build starts.")
 
@@ -85,33 +85,19 @@ So use a recording of the bird alone. [xeno-canto.org](https://xeno-canto.org) h
 
 > **Check.** On your box page, **Microphone** turns green with the name of the bird. The box sends what it heard once an hour, so this light can take up to an hour. No bird after two tries: try once more in a silent room with a recording that has no voice in it. Still nothing: check the six wires against the table. A microphone that is wired wrong gives no sound at all, not hiss.
 
-## Connect the 30 cm soil probe, alone
+## Connect the soil probe
 
-Both probes leave the factory with the same address, so the box cannot tell them apart. You fix that by connecting **one probe first**: the box sees a single probe and gives it its own address by itself. Then the second one joins.
+A box has **one soil probe**, for 20 cm deep. It reads the moisture and the temperature of the soil, and it comes with its own address already set, so it needs nothing but four wires. (Node 1 was built with two probes, at 10 and 30 cm; from node 2 on one probe at 20 cm reads the soil's water nearly as well, with less to wire and less to dig.)
 
-![Wiring diagram. One probe: brown to + and black to − on the USB screw terminal, yellow to A+ and blue to B− on the RS485 adapter; S, D− and D+ stay empty.](../../public/img/build/s1-probe-wiring.svg "Step 1 is this part: one probe. Step 2, in the next step, adds the second probe on the same terminals.")
+![Wiring diagram. One probe: brown to + and black to − on the USB screw terminal, yellow to A+ and blue to B− on the RS485 adapter; S, D− and D+ stay empty.](../../public/img/build/s1-probe-wiring-one.svg "The probe on its two terminals. Every other screw stays empty.")
 
 1. Switch off: pull the power supply out of the wall.
 2. Plug the **USB screw terminal** straight into a USB port of the Pi. Plug the **RS485 adapter** into a **short USB extension lead**, and the lead into another port. The Pi's four USB ports sit close together, in two pairs one above the other, and the adapter is too wide to sit next to another plug. The 4G stick, later, gets the second lead.
-3. Take one probe; leave the other in its bag. No ferrules needed yet: the bare wires go straight into the terminals.
+3. No ferrules needed: the bare wires go straight into the terminals.
 4. The USB screw terminal has five screws, marked **S, +, D−, D+, −**. **Brown** into **+** and **black** into **−**. The other three stay empty: **S** is the cable shield, not power, and a probe on S gets no power and stays silent. (Some terminals say VCC and GND instead: then brown into VCC, black into GND.) **Yellow** into **A+** and **blue** into **B−** of the RS485 adapter, not into D+ and D−. Tighten the screws and tug each wire.
-5. Wrap a piece of tape around this probe's cable and write **30 cm** on it. The two probes look the same; from now on the tape is the only way to tell them apart.
-6. Put the prongs in a glass of water and switch on.
+5. Put the prongs in a glass of water and switch on.
 
-> **Check.** On your box page, **Soil probe 30 cm** turns green, with a moisture close to 100% (the prongs are in water). Then switch off. Nothing on the light after an hour: check that brown sits in **+** and not in **S**, then try swapping yellow and blue. Neither mistake breaks anything.
-
-## Add the 10 cm soil probe
-
-1. Switch off.
-2. Take the four wires of the taped probe out of their terminals.
-3. Lay the second probe's wires next to them, **same colour with same colour**: brown with brown, black with black, yellow with yellow, blue with blue.
-4. Twist each pair together tightly, same colour with same colour, so the strands of both wires make one bundle.
-5. Put the four pairs back into the same terminals as before, tighten the screws, and tug both wires of each pair: neither may come out. Turn the screw firmly but not so hard that strands break.
-
-A **ferrule is optional.** It holds the strands of both wires together, so the screw cannot push them apart, and it lasts longer in a box that gets warm and cold. Use one if a pair still slips out after you tighten the screw: put the pair into **one ferrule together** (one that holds two wires) and crimp it with the pliers. **Do not solder** the ends that go under a screw: solder slowly gives way under the pressure, so the screw loosens over the seasons and the probe drops out.
-6. Prongs of both probes in the air this time, and switch on.
-
-> **Check.** Both **Soil probe 10 cm** and **Soil probe 30 cm** are green with a fresh time, and the moisture now reads close to 0% (the prongs are in air). Hold the prongs of one probe in your hand for a minute: its temperature goes up on the next reading.
+> **Check.** On your box page, **Soil probe 20 cm** turns green, with a moisture close to 100% (the prongs are in water). Take the prongs out of the water: on the next reading the moisture drops close to 0%. Nothing on the light after an hour: check that brown sits in **+** and not in **S**, then try swapping yellow and blue. Neither mistake breaks anything.
 
 ## Connect the 4G stick
 
