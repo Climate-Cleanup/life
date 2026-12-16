@@ -31,7 +31,9 @@ export async function authenticate(req: Request): Promise<Principal | null> {
   const h = hashKey(key);
   if (key.startsWith("lo_dev_")) {
     const d = await prisma.device.findUnique({ where: { tokenHash: h } });
-    if (!d) return null;
+    // a retired device is off its place: what still posts with its token is not taken (a probe moved to a new
+    // device keeps its old token on the node by mistake, and its readings would land under the old depth)
+    if (!d || d.retiredAt) return null;
     await prisma.device.update({ where: { id: d.id }, data: { lastSeenAt: new Date() } });
     return { kind: "device", id: d.id, placeId: d.placeId, deviceKind: d.kind, model: d.model, mapping: d.mapping };
   }
