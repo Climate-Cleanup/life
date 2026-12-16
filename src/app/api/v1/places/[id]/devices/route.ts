@@ -23,7 +23,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const { id } = await ctx.params;
   const place = await findPlace(id);
   if (!place || !(await canView(place, req))) return json({ error: "not found" }, 404);
-  const devices = await prisma.device.findMany({ where: { placeId: place.id }, select: { id: true, kind: true, model: true, serial: true, devEui: true, lat: true, lon: true, heightM: true, depthCm: true, installedAt: true, lastSeenAt: true, lastHeartbeatAt: true, maintenanceFrom: true, maintenanceUntil: true, notes: true } });
+  const devices = await prisma.device.findMany({ where: { placeId: place.id }, select: { id: true, kind: true, model: true, serial: true, devEui: true, lat: true, lon: true, heightM: true, depthCm: true, installedAt: true, retiredAt: true, lastSeenAt: true, lastHeartbeatAt: true, maintenanceFrom: true, maintenanceUntil: true, notes: true } });
   const hide = place.locationHidden && !(await canSeeExact(place, req));
   return json({ place: place.slug, items: devices.map((d) => publicDevice(d, hide)) });
 }

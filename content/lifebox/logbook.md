@@ -7,6 +7,12 @@ The [build guide](index.md) tells you what to do. This page tells you why it say
 
 An entry is one of three kinds: a **learning** (something we now know), a **change** (something we did about it), or a **fun fact** (neither, but worth keeping).
 
+## 16 December 2026
+
+### One probe at 20 cm, and a probe can now be taken off a place
+
+*Change.* Node 1 now works with one soil probe, like every node from node 2 on: the probe that was at 30 cm went in at 20 cm, and the one at 10 cm came out. On the node it was a matter of giving the probe address 1 and telling the node it has one. On the oracle it was not: a device keeps the depth it was made with, and writing 20 cm over a probe that measured at 30 cm would put its history under the wrong depth. So the probe got a new device at 20 cm, and the two old ones are now *retired*: off the place, with every reading they made kept and still in the charts, but out of the node's status and its notes, and their tokens refused from then on, so a node that still posts with an old token cannot put readings under the old depth. Without that, the page would have gone on saying that the 10 cm probe reads 0 % and the 30 cm probe is silent, about probes that are no longer there.
+
 ## 9 December 2026
 
 ### The Life Oracle moved to lifeoracle.org

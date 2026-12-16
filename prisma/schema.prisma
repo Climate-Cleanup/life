@@ -108,6 +108,9 @@ model Device {
   heightM     Float?
   depthCm     Int?
   installedAt DateTime?
+  /// taken off the place (a probe removed, a node replaced): its readings stay, but from this moment the node's status
+  /// and alerts leave it out and its token is refused. Null: in use. POST/DELETE .../devices/{deviceId}/retire
+  retiredAt   DateTime?
   tokenHash   String     @unique
   mapping     Json?
   notes       String?

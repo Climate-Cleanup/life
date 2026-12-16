@@ -212,12 +212,13 @@ export async function nodeData(place: Pick<Place, "id" | "centroidLat" | "centro
  * how), or null when the place has no devices. Also GET /api/v1/places/{id}/node/status, which the panel polls. */
 export async function nodeStatus(place: Pick<Place, "id" | "centroidLat" | "centroidLon">, now = Date.now()): Promise<NodeStatusOut | null> {
   const zone = DISPLAY_ZONE;
-  const devices = await prisma.device.findMany({ where: { placeId: place.id }, select: { id: true, kind: true, depthCm: true, lastSeenAt: true, live: true, liveAt: true, ...NIGHT_SELECT } });
+  const devices = await prisma.device.findMany({ where: { placeId: place.id }, select: { id: true, kind: true, depthCm: true, lastSeenAt: true, retiredAt: true, live: true, liveAt: true, ...NIGHT_SELECT } });
   if (devices.length === 0) return null;
   const ids = devices.map((d) => d.id);
   const sound = devices.filter((d) => d.kind === "SOUND");
   const soundIds = sound.map((d) => d.id);
-  const soilDevs = devices.filter((d) => d.kind === "SOIL").sort((a, b) => (a.depthCm ?? 0) - (b.depthCm ?? 0));
+  // a retired probe is off the place: its readings stay in the history charts, but the status and its notes leave it out
+  const soilDevs = devices.filter((d) => d.kind === "SOIL" && !d.retiredAt).sort((a, b) => (a.depthCm ?? 0) - (b.depthCm ?? 0));
   const today = iso(dayStart(now, zone)), dayAgo = iso(now - 864e5), weekAgo = iso(now - 7 * 864e5), nowIso = iso(now);
   const [beats, soil, hours, counts, lastDet, power, alerts] = await Promise.all([
     prisma.heartbeat.findMany({ where: { deviceId: { in: ids } }, orderBy: { ts: "desc" }, take: 24, select: { ts: true, event: true, cell: true, metrics: true } }),
